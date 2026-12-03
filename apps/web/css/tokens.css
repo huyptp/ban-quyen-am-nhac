@@ -1,0 +1,76 @@
+/* TuneRight Design System v2.0 — Mẫu 2 (Hãng thu âm & Phòng trà Acoustic đương đại)
+ * Palette phẳng, sắc gọn, 0 glow, 0 gradient tím-cyan, WCAG 2.1 AA/AAA
+ */
+
+:root {
+  /* Core Palette */
+  --bg-white: #FFFFFF;
+  --bg-studio: #F6F7F9;
+  --bg-studio-alt: #EEF1F5;
+  --ink-night: #0E1726;
+  --ink-night-soft: #162236;
+  --ink-body: #253041;
+  --ink-muted: #526074;
+  --ink-subtle: #64748B;
+  --ink-on-dark: #F3F6FA;
+  --ink-on-dark-muted: #A4B3C9;
+
+  /* Brand & Action Accents (Flat, Crisp) */
+  --cobalt: #1D4ED8;
+  --cobalt-hover: #1E40AF;
+  --cobalt-soft: #EFF6FF;
+  --zalo: #005CE6;
+  --zalo-hover: #004BB8;
+
+  /* Hairline Rules */
+  --line: #E2E6EC;
+  --line-strong: #CBD3DF;
+  --line-dark: #253349;
+
+  /* Semantic Flat States (WCAG 2.1 AA >= 4.5:1) */
+  --ok-bg: #ECFDF5;
+  --ok-line: #A7F3D0;
+  --ok-ink: #065F46;
+
+  --warn-bg: #FFFBEB;
+  --warn-line: #FCD34D;
+  --warn-ink: #78350F;
+
+  --err-bg: #FEF2F2;
+  --err-line: #FECACA;
+  --err-ink: #991B1B;
+
+  --info-bg: #EFF6FF;
+  --info-line: #BFDBFE;
+  --info-ink: #1E3A8A;
+
+  /* Self-hosted Typography (CSP font-src 'self') */
+  --font-sans: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  --font-mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
+
+  /* Crisp Radii */
+  --radius-sm: 3px;
+  --radius-md: 4px;
+
+  /* Spacing Scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Layout */
+  --container-max: 1240px;
+  --header-h: 68px;
+  --sidebar-w: 256px;
+
+  /* Accessible Focus & Subtle Shadow */
+  --focus-ring: 0 0 0 3px rgba(29, 78, 216, 0.28);
+  --shadow-subtle: 0 2px 8px rgba(14, 23, 38, 0.06);
+  --shadow-dialog: 0 12px 32px rgba(14, 23, 38, 0.18);
+}

@@ -1,0 +1,71 @@
+"""Four-store isolated SQLAlchemy 2.0 database layer for TuneRight."""
+
+from packages.database.engine import DatabaseManager, get_db_manager, reset_db_manager
+from packages.database.models_audit import (
+    GENESIS_HASH,
+    AuditBase,
+    AuditLog,
+    AuditLogWriter,
+    verify_audit_chain,
+)
+from packages.database.models_core import (
+    AcousticSetlist,
+    BaseSalaryConfig,
+    Case,
+    CaseChecklist,
+    CaseStepEvent,
+    CoreBase,
+    KnowledgeArticle,
+    LegalPage,
+    PaymentWebhookEvent,
+    PowerOfAttorney,
+    ReferenceRoyaltyEstimate,
+    RenewalReminder,
+    ServiceFeeInvoice,
+    ServicePackage,
+    TriageLead,
+)
+from packages.database.models_doc import DocBase, Document, SignedDownloadToken
+from packages.database.models_pii import (
+    ConsentRecord,
+    DsarRequest,
+    PiiBase,
+    PiiProfile,
+    User,
+    UserSession,
+)
+
+__all__ = [
+    "AcousticSetlist",
+    "AuditBase",
+    "AuditLog",
+    "AuditLogWriter",
+    "BaseSalaryConfig",
+    "Case",
+    "CaseChecklist",
+    "CaseStepEvent",
+    "ConsentRecord",
+    "CoreBase",
+    "DatabaseManager",
+    "DocBase",
+    "Document",
+    "DsarRequest",
+    "GENESIS_HASH",
+    "KnowledgeArticle",
+    "LegalPage",
+    "PaymentWebhookEvent",
+    "PiiBase",
+    "PiiProfile",
+    "PowerOfAttorney",
+    "ReferenceRoyaltyEstimate",
+    "RenewalReminder",
+    "ServiceFeeInvoice",
+    "ServicePackage",
+    "SignedDownloadToken",
+    "TriageLead",
+    "User",
+    "UserSession",
+    "get_db_manager",
+    "reset_db_manager",
+    "verify_audit_chain",
+]

@@ -1,0 +1,64 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "apps/web",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "functions": {
+    "api/index.py": {
+      "maxDuration": 15,
+      "excludeFiles": "{docs/**,qa_reports/**,tests/**,.local_vault/**,.local_db/**,*.db,*.docx,apps/web/**}"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": "/api/index.py" },
+    { "source": "/du-toan-chi-phi", "destination": "/index.html" },
+    { "source": "/sang-loc", "destination": "/index.html" },
+    { "source": "/tra-cuu-ho-so", "destination": "/index.html" },
+    { "source": "/kien-thuc", "destination": "/index.html" },
+    { "source": "/kien-thuc/(.*)", "destination": "/index.html" },
+    { "source": "/hoi-dap", "destination": "/index.html" },
+    { "source": "/phap-ly/(.*)", "destination": "/index.html" },
+    { "source": "/khach-hang", "destination": "/index.html" },
+    { "source": "/khach-hang/(.*)", "destination": "/index.html" },
+    { "source": "/quan-tri", "destination": "/index.html" },
+    { "source": "/quan-tri/(.*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=(), usb=()" }
+      ]
+    },
+    {
+      "source": "/(api|khach-hang|quan-tri)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, private, max-age=0" },
+        { "key": "Pragma", "value": "no-cache" },
+        { "key": "Vary", "value": "Cookie" }
+      ]
+    },
+    {
+      "source": "/(api|khach-hang|quan-tri)/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store, private, max-age=0" },
+        { "key": "Pragma", "value": "no-cache" },
+        { "key": "Vary", "value": "Cookie" }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "public, max-age=86400, stale-while-revalidate=604800" }
+      ]
+    }
+  ]
+}

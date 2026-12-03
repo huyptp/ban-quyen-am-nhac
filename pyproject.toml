@@ -1,0 +1,67 @@
+[build-system]
+requires = ["setuptools>=75.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tuneright"
+version = "0.1.0"
+description = "TuneRight Vietnam — Nen tang trung gian ho tro quy trinh ban quyen am nhac cho F&B & khong gian Acoustic"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115,<1.0",
+    "uvicorn[standard]>=0.32",
+    "pydantic>=2.9,<3.0",
+    "pydantic-settings>=2.6,<3.0",
+    "python-multipart>=0.0.12",
+    "sqlalchemy>=2.0.36,<3.0",
+    "alembic>=1.14",
+    "psycopg[binary]>=3.2",
+    "argon2-cffi>=23.1",
+    "cryptography>=44.0",
+    "pyotp>=2.9",
+    "httpx>=0.28",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.8",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["api*", "apps*", "packages*", "services*"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 110
+exclude = [".venv", ".local_db", ".local_vault", "docs", "qa_reports", "backup"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "S", "UP"]
+ignore = ["E501"]
+
+[tool.ruff.lint.flake8-bugbear]
+extend-immutable-calls = [
+    "fastapi.Depends",
+    "fastapi.File",
+    "fastapi.Form",
+    "fastapi.Query",
+    "fastapi.Header",
+    "fastapi.Cookie",
+    "fastapi.Path",
+    "apps.api.security.deps.require_roles",
+    "apps.api.security.deps.require_rate_limit",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101", "S105", "S106"]
+"services/*/tests/**/*.py" = ["S101", "S105", "S106"]
+"packages/database/seed.py" = ["S105", "S106"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "services"]
+pythonpath = ["."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

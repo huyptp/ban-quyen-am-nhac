@@ -1,0 +1,75 @@
+/* Clean Print Stylesheet (@media print) — Decree 52/2013 Art. 28 & Legal Printouts */
+
+@page {
+  margin: 16mm 14mm;
+}
+
+.staging-bar,
+.site-header,
+.site-footer,
+.portal-subnav,
+.admin-sidebar,
+.admin-mobile-bar,
+.toast-region,
+.no-print,
+.btn,
+.mobile-drawer {
+  display: none !important;
+}
+
+body {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  font-size: 11.5pt !important;
+  line-height: 1.55 !important;
+}
+
+.print-only-header {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 12px;
+  margin-bottom: 18px;
+  border-bottom: 2px solid #0E1726;
+}
+
+.print-only-footer {
+  display: block !important;
+  margin-top: 24px;
+  padding-top: 12px;
+  border-top: 1px solid #9CA3AF;
+  font-size: 9.5pt;
+  color: #374151;
+}
+
+.panel,
+.panel-studio,
+.panel-dark,
+.triage-case-banner,
+.cost-col-royalty,
+.cost-col-fee {
+  background: #FFFFFF !important;
+  color: #111827 !important;
+  border: 1px solid #9CA3AF !important;
+  box-shadow: none !important;
+  break-inside: avoid;
+}
+
+.cost-big-dark,
+.cost-title-dark,
+.triage-case-code,
+.step-cell.is-current,
+.step-cell.is-current * {
+  color: #111827 !important;
+  background: #FFFFFF !important;
+}
+
+a {
+  color: #111827 !important;
+  text-decoration: underline !important;
+}
+
+.container {
+  max-width: 100% !important;
+  padding: 0 !important;
+}

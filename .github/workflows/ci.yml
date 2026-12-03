@@ -1,0 +1,94 @@
+name: TuneRight CI — Security, Lint & Test
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Secret Scan, Lint, Contract & Pytest
+    runs-on: ubuntu-latest
+    env:
+      APP_ENV: local
+      AUTO_SEED_DEMO: "true"
+      TURNSTILE_ENABLED: "false"
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
+
+      - name: Check repository hygiene & secret scan
+        shell: bash
+        run: |
+          set -euo pipefail
+          # 1. Verify no forbidden files are tracked in git
+          FORBIDDEN=$(git ls-files | grep -E '(^\.env($|\.(?!example))|\.db$|\.sqlite|\.local_db/|\.local_vault/|\.pem$|\.key$|^requirements\.txt$)' || true)
+          if [ -n "$FORBIDDEN" ]; then
+            echo "ERROR: Forbidden sensitive/conflicting files tracked in git:"
+            echo "$FORBIDDEN"
+            exit 1
+          fi
+          # 2. Scan tracked code/config files for obvious hardcoded secrets
+          python3 - <<'PY'
+          import pathlib, re, subprocess, sys
+          patterns = [
+              (r"-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----", "Private key material"),
+              (r"AKIA[0-9A-Z]{16}", "AWS access key"),
+              (r"vercel_blob_rw_[A-Za-z0-9_]{16,}", "Vercel Blob secret token"),
+              (r"(?i)(TUNERIGHT_KEK_V\d+|TUNERIGHT_SESSION_SECRET|PAYMENT_WEBHOOK_HMAC_SECRET)\s*=\s*['\"]?[0-9a-fA-F]{32,}", "Hardcoded TuneRight secret"),
+          ]
+          files = subprocess.check_output(["git", "ls-files"], text=True).splitlines()
+          errors = []
+          for rel in files:
+              if rel.startswith(("docs/", "qa_reports/")) or rel.endswith((".png", ".jpg", ".docx")):
+                  continue
+              p = pathlib.Path(rel)
+              if not p.is_file():
+                  continue
+              text = p.read_text(encoding="utf-8", errors="ignore")
+              for pat, label in patterns:
+                  if re.search(pat, text):
+                      errors.append(f"{rel}: matched {label}")
+          if errors:
+              print("SECRET SCAN FAILED:\n" + "\n".join(errors))
+              sys.exit(1)
+          print("Secret scan clean.")
+          PY
+
+      - name: Install dependencies from pyproject.toml
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Validate vercel.json & Vercel ASGI entrypoint
+        run: |
+          python - <<'PY'
+          import json, pathlib
+          cfg = json.loads(pathlib.Path("vercel.json").read_text(encoding="utf-8"))
+          assert cfg["outputDirectory"] == "apps/web"
+          assert any(r["destination"] == "/api/index.py" for r in cfg["rewrites"])
+          headers_all = {h["key"] for block in cfg["headers"] for h in block["headers"]}
+          for required in ("Content-Security-Policy", "Strict-Transport-Security", "X-Content-Type-Options", "X-Frame-Options", "Referrer-Policy", "Permissions-Policy", "Cache-Control"):
+              assert required in headers_all, f"Missing security header: {required}"
+          from api.index import app
+          assert app is not None
+          print("vercel.json and api.index:app verified.")
+          PY
+
+      - name: Run Ruff lint & Bandit security checks
+        run: ruff check api apps packages tests $( [ -d services ] && echo services || true )
+
+      - name: Run Pytest suite
+        run: pytest -q
