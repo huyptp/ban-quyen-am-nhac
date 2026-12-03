@@ -460,14 +460,19 @@ def test_vercel_blob_private_backend_full_roundtrip(kms_v1: EnvKmsAdapter) -> No
         assert request.headers.get("authorization") == f"Bearer {token}"
 
         if request.method == "PUT":
+            assert request.url.host == "blob.vercel-storage.com"
+            assert request.url.path in ("", "/")
             assert request.headers.get("x-api-version") == "12"
-            assert request.headers.get("x-access") == "private"
+            assert request.headers.get("x-vercel-blob-access") == "private"
+            assert request.headers.get("x-access") is None
             assert request.headers.get("x-add-random-suffix") == "0"
+            assert request.headers.get("x-allow-overwrite") == "1"
             assert request.headers.get("x-content-type") == "application/octet-stream"
             assert request.headers.get("x-cache-control-max-age") == "60"
-            pathname = request.url.path.lstrip("/")
+            pathname = request.url.params.get("pathname", "")
+            assert pathname
             store[pathname] = request.content
-            blob_url = f"https://storeABC123.private.blob.vercel-storage.com/{pathname}"
+            blob_url = f"https://storeabc123.private.blob.vercel-storage.com/{pathname}"
             return httpx.Response(200, json={"url": blob_url, "pathname": pathname})
 
         if request.method == "GET" and request.url.host == "blob.vercel-storage.com":
@@ -475,7 +480,7 @@ def test_vercel_blob_private_backend_full_roundtrip(kms_v1: EnvKmsAdapter) -> No
             matches = [
                 {
                     "pathname": k,
-                    "url": f"https://storeABC123.private.blob.vercel-storage.com/{k}",
+                    "url": f"https://storeabc123.private.blob.vercel-storage.com/{k}",
                 }
                 for k in store
                 if k.startswith(prefix)
@@ -483,6 +488,7 @@ def test_vercel_blob_private_backend_full_roundtrip(kms_v1: EnvKmsAdapter) -> No
             return httpx.Response(200, json={"blobs": matches})
 
         if request.method == "GET":
+            assert request.url.host == "storeabc123.private.blob.vercel-storage.com"
             assert request.headers.get("cache-control") == "no-store"
             pathname = request.url.path.lstrip("/")
             if pathname not in store:
@@ -526,7 +532,7 @@ def test_vercel_blob_private_backend_full_roundtrip(kms_v1: EnvKmsAdapter) -> No
             matches = [
                 {
                     "pathname": k,
-                    "url": f"https://storeABC123.private.blob.vercel-storage.com/{k}",
+                    "url": f"https://storeabc123.private.blob.vercel-storage.com/{k}",
                 }
                 for k in store
                 if k.startswith(prefix)
@@ -594,14 +600,19 @@ def test_vercel_blob_private_backend_lru_url_cache_bounded() -> None:
     token = _build_test_blob_token("storeLRU99", "secret")
 
     def handler(request: httpx.Request) -> httpx.Response:
-        pathname = request.url.path.lstrip("/")
         if request.method == "PUT":
+            assert request.url.path in ("", "/")
+            assert request.headers.get("x-vercel-blob-access") == "private"
+            pathname = request.url.params.get("pathname", "")
+            assert pathname
             store[pathname] = request.content
             return httpx.Response(
                 200,
-                json={"url": f"https://storeLRU99.private.blob.vercel-storage.com/{pathname}"},
+                json={"url": f"https://storelru99.private.blob.vercel-storage.com/{pathname}"},
             )
         if request.method == "GET":
+            assert request.url.host == "storelru99.private.blob.vercel-storage.com"
+            pathname = request.url.path.lstrip("/")
             if pathname not in store:
                 return httpx.Response(404)
             return httpx.Response(200, content=store[pathname])

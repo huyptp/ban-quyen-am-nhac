@@ -3,7 +3,7 @@
 All three backends implement the ``StorageBackend`` protocol from ``packages.shared.dto``
 and enforce Block Public Access / private-only storage plus strict object-key path validation:
 1. ``LocalDiskVaultBackend`` — Local Dev encrypted disk with overwrite-before-unlink secure deletion.
-2. ``VercelBlobPrivateBackend`` — Staging Vercel Blob Private Store via ``httpx`` (``x-access: private``).
+2. ``VercelBlobPrivateBackend`` — Staging Vercel Blob Private Store via ``httpx`` (``x-vercel-blob-access: private``).
 3. ``VnS3PrivateBackend`` — Production Vietnam IDC S3-compatible private bucket via ``httpx`` + AWS SigV4.
 """
 
@@ -106,7 +106,7 @@ class LocalDiskVaultBackend:
 
 
 class VercelBlobPrivateBackend:
-    """Vercel Blob Private Storage REST adapter using ``httpx`` (strictly ``x-access: private``).
+    """Vercel Blob Private Storage REST adapter using ``httpx`` (strictly ``x-vercel-blob-access: private``).
 
     Never uploads public blobs. All reads include Bearer authorization and ``Cache-Control: no-store``.
     """
@@ -143,7 +143,7 @@ class VercelBlobPrivateBackend:
         else:
             match = _VERCEL_TOKEN_STORE_RE.match(cleaned_token)
             self._store_base_url = (
-                f"https://{match.group(1)}.private.blob.vercel-storage.com"
+                f"https://{match.group(1).lower()}.private.blob.vercel-storage.com"
                 if match
                 else None
             )
@@ -218,18 +218,21 @@ class VercelBlobPrivateBackend:
 
     def put_bytes(self, object_key: str, data: bytes) -> None:
         clean_key = validate_object_key(object_key)
-        quoted_key = quote(clean_key, safe="/")
-        upload_url = f"{self._api_base_url}/{quoted_key}"
         headers = {
             **self._auth_headers(),
-            "x-access": "private",
+            "x-vercel-blob-access": "private",
             "x-content-type": "application/octet-stream",
             "x-add-random-suffix": "0",
             "x-allow-overwrite": "1",
             "x-cache-control-max-age": "60",
         }
         with self._http_client() as client:
-            resp = client.put(upload_url, content=data, headers=headers)
+            resp = client.put(
+                self._api_base_url,
+                params={"pathname": clean_key},
+                content=data,
+                headers=headers,
+            )
             self._raise_for_status(resp, operation="PUT")
             try:
                 body = resp.json()
