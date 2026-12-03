@@ -119,7 +119,7 @@ class VercelBlobPrivateBackend:
         *,
         api_base_url: str = "https://blob.vercel-storage.com",
         store_base_url: str | None = None,
-        api_version: str = "11",
+        api_version: str = "12",
         timeout_seconds: float = 15.0,
         client: httpx.Client | None = None,
         max_url_cache_entries: int = MAX_URL_CACHE_ENTRIES,
@@ -184,6 +184,20 @@ class VercelBlobPrivateBackend:
             "x-api-version": self._api_version,
         }
 
+    def _raise_for_status(self, resp: httpx.Response, *, operation: str) -> None:
+        """Raise HTTPStatusError with status + sanitized body snippet (never leaking token)."""
+        if resp.status_code < 400:
+            return
+        raw_text = (resp.text or "").strip()
+        if self._token and self._token in raw_text:
+            raw_text = raw_text.replace(self._token, "[REDACTED]")
+        snippet = raw_text[:300]
+        msg = (
+            f"Vercel Blob {operation} failed with HTTP {resp.status_code}: "
+            f"{snippet or resp.reason_phrase}"
+        )
+        raise httpx.HTTPStatusError(msg, request=resp.request, response=resp)
+
     def _lookup_blob_url(self, client: httpx.Client, clean_key: str) -> str | None:
         resp = client.get(
             self._api_base_url,
@@ -192,7 +206,7 @@ class VercelBlobPrivateBackend:
         )
         if resp.status_code == 404:
             return None
-        resp.raise_for_status()
+        self._raise_for_status(resp, operation="LIST")
         payload = resp.json()
         for blob in payload.get("blobs", []):
             if blob.get("pathname") == clean_key:
@@ -212,11 +226,11 @@ class VercelBlobPrivateBackend:
             "x-content-type": "application/octet-stream",
             "x-add-random-suffix": "0",
             "x-allow-overwrite": "1",
-            "x-cache-control-max-age": "0",
+            "x-cache-control-max-age": "60",
         }
         with self._http_client() as client:
             resp = client.put(upload_url, content=data, headers=headers)
-            resp.raise_for_status()
+            self._raise_for_status(resp, operation="PUT")
             try:
                 body = resp.json()
             except ValueError:
@@ -250,7 +264,7 @@ class VercelBlobPrivateBackend:
 
             if resp.status_code == 404:
                 raise FileNotFoundError(f"Encrypted blob not found in Vercel Blob: {clean_key}")
-            resp.raise_for_status()
+            self._raise_for_status(resp, operation="GET")
             return resp.content
 
     def delete_object(self, object_key: str) -> None:
@@ -273,7 +287,7 @@ class VercelBlobPrivateBackend:
             )
             self._cache_pop(clean_key)
             if resp.status_code not in (200, 204, 404):
-                resp.raise_for_status()
+                self._raise_for_status(resp, operation="DELETE")
 
 
 def _hmac_sha256_bytes(key: bytes, msg: str) -> bytes:

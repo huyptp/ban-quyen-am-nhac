@@ -460,9 +460,11 @@ def test_vercel_blob_private_backend_full_roundtrip(kms_v1: EnvKmsAdapter) -> No
         assert request.headers.get("authorization") == f"Bearer {token}"
 
         if request.method == "PUT":
+            assert request.headers.get("x-api-version") == "12"
             assert request.headers.get("x-access") == "private"
             assert request.headers.get("x-add-random-suffix") == "0"
             assert request.headers.get("x-content-type") == "application/octet-stream"
+            assert request.headers.get("x-cache-control-max-age") == "60"
             pathname = request.url.path.lstrip("/")
             store[pathname] = request.content
             blob_url = f"https://storeABC123.private.blob.vercel-storage.com/{pathname}"
@@ -547,6 +549,38 @@ def test_vercel_blob_private_backend_full_roundtrip(kms_v1: EnvKmsAdapter) -> No
     vault.secure_delete(meta.storage_object_key)
     with pytest.raises(FileNotFoundError):
         backend.get_bytes(meta.storage_object_key)
+
+    # HTTP error diagnostics include status + body snippet[:300] and NEVER leak token
+    def error_handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "PUT":
+            return httpx.Response(
+                400,
+                text=f"Bad request cacheControlMaxAge invalid echo={token} " + ("x" * 400),
+            )
+        if request.method == "GET":
+            return httpx.Response(502, text="Upstream gateway timeout")
+        if request.method == "POST":
+            return httpx.Response(500, text="Internal delete error")
+        return httpx.Response(400)
+
+    err_backend = VercelBlobPrivateBackend(
+        token=token, client=httpx.Client(transport=httpx.MockTransport(error_handler))
+    )
+    with pytest.raises(httpx.HTTPStatusError) as put_exc:
+        err_backend.put_bytes("case/err.enc", b"ciphertext")
+    assert "400" in str(put_exc.value)
+    assert "cacheControlMaxAge" in str(put_exc.value)
+    assert token not in str(put_exc.value)
+
+    with pytest.raises(httpx.HTTPStatusError) as get_exc:
+        err_backend.get_bytes("case/err.enc")
+    assert "502" in str(get_exc.value)
+    assert "Upstream gateway timeout" in str(get_exc.value)
+
+    with pytest.raises(httpx.HTTPStatusError) as del_exc:
+        err_backend.delete_object("case/err.enc")
+    assert "500" in str(del_exc.value)
+    assert "Internal delete error" in str(del_exc.value)
 
     # Empty token rejected
     with pytest.raises(ValueError):
