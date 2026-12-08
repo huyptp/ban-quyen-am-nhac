@@ -122,7 +122,7 @@ export async function renderClientPortalPage({ params, generation }) {
       el(
         "div",
         { className: "panel" },
-        el("h1", { style: "font-size:24px;", text: "Chưa có hồ sơ dịch vụ đang xử lý" }),
+        el("h1", { className: "text-24", text: "Chưa có hồ sơ dịch vụ đang xử lý" }),
         el("p", {
           className: "text-sm text-muted mt-2 mb-4",
           text:
@@ -229,7 +229,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
 
     const poaExtra = el(
       "div",
-      { className: "flex", style: "flex-direction:column; gap:12px;" },
+      { className: "flex-col gap-3" },
       el(
         "div",
         { className: "form-group" },
@@ -254,7 +254,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
     );
 
     function syncPoaFields() {
-      poaExtra.style.display = docTypeSelect.value === "POWER_OF_ATTORNEY" ? "flex" : "none";
+      poaExtra.classList.toggle("is-hidden", docTypeSelect.value !== "POWER_OF_ATTORNEY");
     }
     docTypeSelect.addEventListener("change", syncPoaFields);
     syncPoaFields();
@@ -306,7 +306,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
       title: "Tải giấy tờ lên kho lưu trữ mã hóa",
       bodyNode: el(
         "div",
-        { className: "flex", style: "flex-direction:column; gap:14px;" },
+        { className: "flex-col gap-3-5" },
         errBox,
         el(
           "div",
@@ -366,7 +366,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
       title: "Thu hồi Giấy ủy quyền (Điều 569 Bộ luật Dân sự 2015)",
       bodyNode: el(
         "div",
-        { className: "flex", style: "flex-direction:column; gap:12px;" },
+        { className: "flex-col gap-3" },
         renderNotice(
           "err",
           "Ngay khi bạn xác nhận, Giấy ủy quyền của hồ sơ này sẽ chuyển sang trạng thái đã thu hồi và TuneRight sẽ dừng toàn bộ quyền đại diện nộp hồ sơ thay bạn.",
@@ -399,12 +399,23 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
         errBox.appendChild(renderNotice("err", "Vui lòng nhập đầy đủ tên bài hát và tên tác giả."));
         return;
       }
+      const rawDur = durInput.value.trim();
+      let durationSeconds = null;
+      if (rawDur !== "") {
+        const parsedDur = Number(rawDur);
+        if (!Number.isFinite(parsedDur) || !Number.isInteger(parsedDur) || parsedDur < 10 || parsedDur > 7200) {
+          errBox.appendChild(renderNotice("err", "Thời lượng bài hát phải là số nguyên từ 10 đến 7.200 giây (hoặc để trống)."));
+          durInput.focus();
+          return;
+        }
+        durationSeconds = parsedDur;
+      }
       saveBtn.disabled = true;
       try {
         await api.post(`/api/v1/client/cases/${encodeURIComponent(c.id)}/setlist`, {
           song_title: songInput.value.trim(),
           composer_author: authorInput.value.trim(),
-          duration_seconds: durInput.value ? Number(durInput.value) : null,
+          duration_seconds: durationSeconds,
           performance_date: dateInput.value || null,
         });
         closeDialog();
@@ -421,7 +432,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
       title: "Thêm bài hát vào danh sách đêm nhạc Acoustic",
       bodyNode: el(
         "div",
-        { className: "flex", style: "flex-direction:column; gap:12px;" },
+        { className: "flex-col gap-3" },
         errBox,
         el("div", { className: "form-group" }, el("label", { className: "form-label", text: "Tên bài hát *" }), songInput),
         el("div", { className: "form-group" }, el("label", { className: "form-label", text: "Nhạc sĩ / Tác giả *" }), authorInput),
@@ -482,11 +493,11 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
       title: `Thanh toán phí dịch vụ — ${inv.invoice_code}`,
       bodyNode: el(
         "div",
-        { className: "flex", style: "flex-direction:column; gap:14px;" },
+        { className: "flex-col gap-3-5" },
         renderNotice("warn", NATURAL_DISCLAIMERS.INVOICE, "Tách bạch chi phí:"),
         el(
           "div",
-          { className: "panel-studio flex", style: "flex-direction:column; gap:8px;" },
+          { className: "panel-studio flex-col gap-2" },
           el(
             "div",
             { className: "flex justify-between" },
@@ -575,7 +586,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
       title: `Yêu cầu hoàn phí dịch vụ — ${inv.invoice_code}`,
       bodyNode: el(
         "div",
-        { className: "flex", style: "flex-direction:column; gap:12px;" },
+        { className: "flex-col gap-3" },
         errBox,
         renderNotice(
           "info",
@@ -648,7 +659,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
         el(
           "div",
           { className: "flex items-center gap-3 flex-wrap" },
-          el("h1", { style: "font-size:28px;", text: `Hồ sơ ${c.case_code} — ${venueDisplay}` }),
+          el("h1", { className: "text-28", text: `Hồ sơ ${c.case_code} — ${venueDisplay}` }),
           el("span", { className: "badge badge-info", text: labelOf(PACKAGE_LABELS, c.package_code, c.package_name) })
         ),
         el("p", {
@@ -703,7 +714,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
   }
 
   /* 2-Column Main Workspace: Left = Documents & POA & Setlist | Right = Separated Service Fee Invoices */
-  const leftCol = el("div", { className: "panel flex", style: "flex-direction:column; gap:16px;" });
+  const leftCol = el("div", { className: "panel flex-col gap-4" });
   leftCol.appendChild(
     el(
       "div",
@@ -711,7 +722,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
       el(
         "div",
         {},
-        el("h2", { style: "font-size:19px;", text: "Giấy tờ hồ sơ & Giấy ủy quyền" }),
+        el("h2", { className: "text-19", text: "Giấy tờ hồ sơ & Giấy ủy quyền" }),
         el("p", {
           className: "text-xs text-muted mt-1",
           text: "Nhận tệp PDF, ảnh JPG/PNG, Word hoặc CSV tối đa 10 MB · Lưu mã hóa riêng tư",
@@ -735,8 +746,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
   if (docs.length === 0) {
     docListEl.appendChild(
       el("p", {
-        className: "text-sm text-muted",
-        style: "padding:10px 0;",
+        className: "text-sm text-muted py-2-5",
         text: "Chưa có giấy tờ nào được tải lên. Bạn có thể bấm \"Tải giấy tờ lên\" để bổ sung ĐKKD hoặc Giấy ủy quyền.",
       })
     );
@@ -775,7 +785,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
           ),
           el(
             "div",
-            { className: "flex flex-wrap gap-2 no-print", style: "flex-shrink:0;" },
+            { className: "flex flex-wrap gap-2 no-print shrink-0" },
             el(
               "button",
               {
@@ -837,7 +847,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
     leftCol.appendChild(
       el(
         "div",
-        { className: "table-wrap", style: "border:1px solid var(--line); border-radius:4px;" },
+        { className: "table-wrap table-box" },
         el(
           "table",
           { className: "tr-table" },
@@ -877,18 +887,18 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
     leftCol.appendChild(
       el(
         "div",
-        { className: "panel-studio", style: "padding:14px 16px;" },
+        { className: "panel-studio p-3-5" },
         el("div", { className: "fw-700 text-sm text-night mb-2", text: "Danh mục giấy tờ theo dõi" }),
         el(
           "div",
-          { className: "flex", style: "flex-direction:column; gap:8px;" },
+          { className: "flex-col gap-2" },
           ...checklists.map((ch) =>
             el(
               "div",
               { className: "flex items-center justify-between gap-2 text-sm" },
               el("span", { text: humanizeText(ch.title_vi) }),
               el("span", {
-                className: ch.status === "VERIFIED" ? "badge badge-ok" : ch.status === "UPLOADED" ? "badge badge-info" : "badge badge-neutral",
+                className: `${ch.status === "VERIFIED" ? "badge badge-ok" : ch.status === "UPLOADED" ? "badge badge-info" : "badge badge-neutral"} shrink-0 whitespace-nowrap`,
                 text: labelOf(CHECKLIST_STATUS_LABELS, ch.status),
               })
             )
@@ -902,14 +912,14 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
   leftCol.appendChild(renderNotice("neutral", NATURAL_DISCLAIMERS.POA, "Phạm vi ủy quyền rõ ràng:"));
 
   /* Right Column: Service Fee Invoice (Strictly Separated from Royalty!) */
-  const rightCol = el("div", { className: "flex", style: "flex-direction:column; gap:16px;" });
+  const rightCol = el("div", { className: "flex-col gap-4" });
 
   if (invoices.length === 0) {
     rightCol.appendChild(
       el(
         "div",
         { className: "panel" },
-        el("h2", { style: "font-size:19px;", text: "Phiếu phí dịch vụ TuneRight" }),
+        el("h2", { className: "text-19", text: "Phiếu phí dịch vụ TuneRight" }),
         el("p", {
           className: "text-sm text-muted mt-2 mb-4",
           text: "Hồ sơ này chưa phát sinh phiếu phí dịch vụ. Sau khi chốt gói hỗ trợ, phiếu phí sẽ xuất hiện tại đây.",
@@ -924,7 +934,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
       rightCol.appendChild(
         el(
           "div",
-          { className: "panel flex", style: "flex-direction:column; gap:14px;" },
+          { className: "panel flex-col gap-3-5" },
           el(
             "div",
             { className: "flex items-start justify-between gap-2" },
@@ -932,7 +942,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
               "div",
               {},
               el("div", { className: "mono text-xs text-muted", text: `PHIẾU SỐ ${inv.invoice_code}` }),
-              el("h2", { style: "font-size:19px; margin-top:2px;", text: "Phiếu phí dịch vụ TuneRight" })
+              el("h2", { className: "text-19 mt-0-5", text: "Phiếu phí dịch vụ TuneRight" })
             ),
             el("span", { className: badgeClassForInvoice(inv.status), text: labelOf(INVOICE_STATUS_LABELS, inv.status) })
           ),
@@ -979,7 +989,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
             : null,
           el(
             "div",
-            { className: "flex items-center justify-between gap-3 flex-wrap", style: "padding-top:10px; border-top:1px solid var(--line);" },
+            { className: "flex items-center justify-between gap-3 flex-wrap pt-2-5 border-t-line" },
             el("span", {
               className: "text-xs text-muted",
               text: "Hủy trước bước 3 hoàn 100% · Bước 3–4 hoàn 50% hoặc đối trừ · Sau bước 5 không hoàn phí.",
@@ -1011,12 +1021,11 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
     rightCol.appendChild(
       el(
         "div",
-        { className: "panel-dark", style: "padding:18px 20px;" },
-        el("div", { className: "text-xs", style: "color:#7DD3FC; font-family:var(--font-mono);", text: "KHOẢN RIÊNG · DỰ KIẾN TIỀN BẢN QUYỀN" }),
-        el("div", { className: "fw-700 mt-1", style: "color:#FFFFFF; font-size:20px; font-family:var(--font-mono);", text: `${formatVnd(est.estimated_annual_vnd)} / năm` }),
+        { className: "panel-dark p-4-5" },
+        el("div", { className: "text-xs mono text-on-dark-info", text: "KHOẢN RIÊNG · DỰ KIẾN TIỀN BẢN QUYỀN" }),
+        el("div", { className: "fw-700 mt-1 text-on-dark text-20 mono", text: `${formatVnd(est.estimated_annual_vnd)} / năm` }),
         el("p", {
-          className: "text-xs mt-2",
-          style: "color:#A4B3C9;",
+          className: "text-xs mt-2 text-on-dark-muted",
           text: `Tham khảo cho diện tích ${est.area_sqm} m² (hệ số ${est.capped_coeff}). Chủ quán trả trực tiếp cho VCPMC, RIAV hoặc tác giả theo xác nhận thực tế — không cộng vào phiếu phí TuneRight.`,
         })
       )
@@ -1057,7 +1066,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
           ...events.map((ev) =>
             el(
               "div",
-              { className: "ruled-step-row", style: "grid-template-columns: 150px 230px 1fr;" },
+              { className: "ruled-step-row portal-timeline-row" },
               el("span", { className: "mono text-xs text-muted", text: formatDateTimeVi(ev.created_at) }),
               el("span", { className: "fw-700 text-sm text-night", text: labelOf(CASE_STATUS_LABELS, ev.to_status) }),
               el("span", { className: "text-sm", text: humanizeText(ev.public_note || "Cập nhật trạng thái xử lý.") })
@@ -1076,7 +1085,7 @@ async function renderSelectedCase(container, cases, leads, caseId, bootstrap, ge
       createQuickLookupCard({ compact: true }),
       el(
         "div",
-        { className: "panel flex", style: "flex-direction:column; justify-content:space-between; gap:14px;" },
+        { className: "panel flex-col justify-between gap-3-5" },
         el(
           "div",
           {},

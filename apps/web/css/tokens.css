@@ -1,58 +1,109 @@
-/* TuneRight Design System v2.0 — Mẫu 2 (Hãng thu âm & Phòng trà Acoustic đương đại)
- * Palette phẳng, sắc gọn, 0 glow, 0 gradient tím-cyan, WCAG 2.1 AA/AAA
+/* TuneRight Design System v3.0 — Official 6-Color Palette + R2 Hero Glass/Waveform Accents
+ * Official 6 Colors: Navy #111936 | Purple #6D28D9 | Blue #2563EB | Background #F8FAFC | Lavender #EDE9FE | Text #1E293B
+ * WCAG 2.1 AA/AAA verified across light (#FFFFFF, #F8FAFC, #EDE9FE) and dark (#111936) surfaces.
  */
 
 :root {
-  /* Core Palette */
+  /* 1. Official 6-Color Core Tokens */
+  --ink-navy: #111936;
+  --purple: #6D28D9;
+  --blue: #2563EB;
+  --bg-site: #F8FAFC;
+  --lavender: #EDE9FE;
+  --ink-body: #1E293B;
+
+  /* 2. Surface & Dark-Tone Derivatives */
   --bg-white: #FFFFFF;
-  --bg-studio: #F6F7F9;
-  --bg-studio-alt: #EEF1F5;
-  --ink-night: #0E1726;
-  --ink-night-soft: #162236;
-  --ink-body: #253041;
-  --ink-muted: #526074;
-  --ink-subtle: #64748B;
-  --ink-on-dark: #F3F6FA;
-  --ink-on-dark-muted: #A4B3C9;
+  --bg-studio-alt: #F1F5F9;
+  --ink-navy-soft: #1B254B;
+  --navy-soft: var(--ink-navy-soft);
+  --ink-navy-hover: #243161;
+  --glass-dark: rgba(17, 25, 54, 0.84);
+  --glass-dark-border: rgba(237, 233, 254, 0.22);
 
-  /* Brand & Action Accents (Flat, Crisp) */
-  --cobalt: #1D4ED8;
-  --cobalt-hover: #1E40AF;
-  --cobalt-soft: #EFF6FF;
-  --zalo: #005CE6;
-  --zalo-hover: #004BB8;
+  /* 3. Text Hierarchy (AA/AAA Contrast) */
+  --ink-muted: #475569;
+  --ink-subtle: #4E5B6E;
+  --ink-on-dark: #F8FAFC;
+  --ink-on-dark-soft: #E2E8F0;
+  --ink-on-dark-muted: #CBD5E1;
+  --ink-on-dark-subtle: #94A3B8;
+  --ink-on-dark-link: #93C5FD;
 
-  /* Hairline Rules */
-  --line: #E2E6EC;
-  --line-strong: #CBD3DF;
-  --line-dark: #253349;
+  /* 4. Interactive Purple & Blue Scales + Hero Waveform Accents */
+  --purple-hover: #5B21B6;
+  --purple-deep: #4C1D95;
+  --purple-soft: var(--lavender);
+  --lavender-border: #DDD6FE;
+  --lavender-line: #C4B5FD;
+  --lavender-accent: #A78BFA;
+  --blue-hover: #1E40AF;
+  --blue-soft: #EFF6FF;
 
-  /* Semantic Flat States (WCAG 2.1 AA >= 4.5:1) */
+  /* R2 Hero Glass Card & Gradient Waveform Harmonized Accents */
+  --accent-cyan: #22D3EE;
+  --accent-sky: #38BDF8;
+  --accent-violet: #A855F7;
+  --accent-lavender: #C4B5FD;
+
+  /* Gradients (R1/R2 Hero, CTA & Header) */
+  --grad-cta: linear-gradient(135deg, #6D28D9 0%, #4F46E5 100%);
+  --grad-cta-hover: linear-gradient(135deg, #5B21B6 0%, #4338CA 100%);
+  --grad-hero-word: linear-gradient(90deg, #2563EB 0%, #6D28D9 100%);
+  --grad-hero-bg: linear-gradient(135deg, #F8FAFC 0%, #F5F3FF 52%, #EDE9FE 100%);
+
+  /* 5. Backward-Compatible Aliases (Keep ALL base/components/pages consumers intact) */
+  --bg-studio: var(--bg-site);
+  --ink-night: var(--ink-navy);
+  --ink-night-soft: var(--ink-navy-soft);
+  --cobalt: var(--blue);
+  --cobalt-hover: var(--blue-hover);
+  --cobalt-soft: var(--blue-soft);
+  --accent-cta: var(--purple);
+  --accent-cta-hover: var(--purple-hover);
+  --zalo: var(--blue);
+  --zalo-hover: var(--blue-hover);
+
+  /* 6. Hairline Rules */
+  --line: #E2E8F0;
+  --line-strong: #CBD5E1;
+  --line-dark: rgba(237, 233, 254, 0.16);
+  --line-dark-strong: rgba(237, 233, 254, 0.26);
+
+  /* 7. Semantic States (WCAG 2.1 AA >= 4.5:1) */
   --ok-bg: #ECFDF5;
   --ok-line: #A7F3D0;
   --ok-ink: #065F46;
+  --ok-on-dark: #6EE7B7;
+  --ok-border-dark: #047857;
 
   --warn-bg: #FFFBEB;
   --warn-line: #FCD34D;
   --warn-ink: #78350F;
+  --warn-on-dark: #FCD34D;
 
   --err-bg: #FEF2F2;
   --err-line: #FECACA;
   --err-ink: #991B1B;
+  --err-border-hover: #F87171;
+  --err-ink-hover: #7F1D1D;
+  --err-border-dark: #B91C1C;
 
-  --info-bg: #EFF6FF;
-  --info-line: #BFDBFE;
-  --info-ink: #1E3A8A;
+  --info-bg: var(--lavender);
+  --info-line: #C4B5FD;
+  --info-ink: var(--purple-deep);
 
-  /* Self-hosted Typography (CSP font-src 'self') */
+  /* 8. Self-hosted Typography (CSP font-src 'self') */
   --font-sans: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', Consolas, 'Courier New', monospace;
 
-  /* Crisp Radii */
-  --radius-sm: 3px;
-  --radius-md: 4px;
+  /* 9. Radii */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
 
-  /* Spacing Scale */
+  /* 10. Spacing Scale */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -64,13 +115,15 @@
   --space-12: 48px;
   --space-16: 64px;
 
-  /* Layout */
+  /* 11. Layout */
   --container-max: 1240px;
   --header-h: 68px;
   --sidebar-w: 256px;
 
-  /* Accessible Focus & Subtle Shadow */
-  --focus-ring: 0 0 0 3px rgba(29, 78, 216, 0.28);
-  --shadow-subtle: 0 2px 8px rgba(14, 23, 38, 0.06);
-  --shadow-dialog: 0 12px 32px rgba(14, 23, 38, 0.18);
+  /* 12. Accessible Focus & Elevation */
+  --focus-ring: 0 0 0 3px rgba(109, 40, 217, 0.25);
+  --shadow-subtle: 0 2px 10px rgba(17, 25, 54, 0.06);
+  --shadow-card: 0 12px 32px rgba(17, 25, 54, 0.10);
+  --shadow-glass: 0 24px 56px rgba(17, 25, 54, 0.36);
+  --shadow-dialog: 0 16px 40px rgba(17, 25, 54, 0.22);
 }

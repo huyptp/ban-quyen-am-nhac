@@ -30,14 +30,14 @@ import { renderAdminRoute } from "./pages/admin_ops.js";
 function renderNotFoundPage() {
   const node = el(
     "section",
-    { style: "padding-block: 72px;" },
+    { className: "section-pad-xl" },
     el(
       "div",
-      { className: "container", style: "max-width:600px;" },
+      { className: "container max-w-600" },
       el(
         "div",
         { className: "panel" },
-        el("h1", { style: "font-size:28px;", text: "Không tìm thấy trang yêu cầu" }),
+        el("h1", { className: "text-28", text: "Không tìm thấy trang yêu cầu" }),
         el("p", {
           className: "text-sm text-muted mt-3 mb-5",
           text: "Đường dẫn bạn vừa mở không tồn tại hoặc đã được chuyển vị trí. Bạn có thể quay về Trang chủ hoặc dùng công cụ Ước tính chi phí tham khảo.",

@@ -1,43 +1,66 @@
 /**
- * Minimalist Editorial Soundwave SVG (Mẫu 2 — Hãng thu âm & Phòng trà Acoustic).
- * Crisp straight vertical bars aligned with the 4 soundwave bars in TuneRight's original logo.
- * Strictly flat — ZERO glow, ZERO blur, ZERO neon gradient.
+ * TuneRight Gradient Soundwave SVG (R2 Hero Glass Card).
+ * 27 pill-capped vertical bars swept with userSpaceOnUse Cyan -> Blue -> Purple gradient.
  */
 
 import { svgEl } from "../dom.js";
 
 const BAR_HEIGHTS = [
   10, 16, 12, 22, 18, 28, 20, 34, 24, 38, 30, 42, 34, 40,
-  28, 36, 22, 30, 18, 24, 14, 20, 12, 16, 10, 14,
+  28, 36, 22, 30, 18, 24, 14, 20, 12, 16, 10, 14, 10,
 ];
+
+let waveGradSeq = 0;
 
 export function createSoundwaveSvg() {
   const barWidth = 4;
-  const gap = 5;
-  const totalWidth = BAR_HEIGHTS.length * (barWidth + gap) - gap;
+  const gap = 4.5;
+  const totalWidth = Math.round(BAR_HEIGHTS.length * (barWidth + gap) - gap);
   const viewH = 46;
+  const gradId = `tr-wave-grad-${++waveGradSeq}`;
 
-  const svg = svgEl("svg", {
-    viewBox: `0 0 ${totalWidth} ${viewH}`,
-    class: "soundwave-svg",
-    role: "img",
-    "aria-label": "Biểu đồ sóng âm tối giản TuneRight",
-  });
+  const defs = svgEl(
+    "defs",
+    {},
+    svgEl(
+      "linearGradient",
+      {
+        id: gradId,
+        gradientUnits: "userSpaceOnUse",
+        x1: "0",
+        y1: "0",
+        x2: String(totalWidth),
+        y2: "0",
+      },
+      svgEl("stop", { offset: "0%", "stop-color": "#22D3EE" }),
+      svgEl("stop", { offset: "42%", "stop-color": "#2563EB" }),
+      svgEl("stop", { offset: "78%", "stop-color": "#6D28D9" }),
+      svgEl("stop", { offset: "100%", "stop-color": "#A855F7" })
+    )
+  );
+
+  const svg = svgEl(
+    "svg",
+    {
+      viewBox: `0 0 ${totalWidth} ${viewH}`,
+      class: "soundwave-svg",
+      role: "img",
+      "aria-label": "Biểu đồ sóng âm gradient TuneRight",
+    },
+    defs
+  );
 
   BAR_HEIGHTS.forEach((h, idx) => {
-    const x = idx * (barWidth + gap);
+    const x = +(idx * (barWidth + gap)).toFixed(1);
     const y = Math.round((viewH - h) / 2);
-    // Highlight center peak bars in clean Cobalt #3B82F6 on dark surface, side bars in muted slate
-    const isPeak = idx >= 7 && idx <= 13;
-    const fill = isPeak ? "#3B82F6" : "#3E4E68";
     svg.appendChild(
       svgEl("rect", {
         x,
         y,
         width: barWidth,
         height: h,
-        rx: 1.5,
-        fill,
+        rx: 2,
+        fill: `url(#${gradId})`,
       })
     );
   });

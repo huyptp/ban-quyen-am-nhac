@@ -46,7 +46,26 @@ export function renderEstimatorPage({ generation } = {}) {
 
   const resultHost = el("div", { className: "estimator-result-host", "aria-live": "polite" });
 
+  function parseValidArea(rawValue) {
+    const trimmed = String(rawValue ?? "").trim();
+    if (!trimmed) return null;
+    const num = Number(trimmed);
+    if (!Number.isFinite(num) || num < 1 || num > 10000) return null;
+    return num;
+  }
+
   async function runCalculation() {
+    const validArea = parseValidArea(areaInput ? areaInput.value : formState.area_sqm);
+    if (validArea === null) {
+      if (activeController) activeController.abort();
+      calcSeq += 1;
+      isLoading = false;
+      errorMsg = "Vui lòng nhập diện tích kinh doanh hợp lệ từ 1 đến 10.000 m².";
+      renderResult();
+      return;
+    }
+    formState.area_sqm = validArea;
+
     calcSeq += 1;
     const seq = calcSeq;
     if (activeController) {
@@ -116,8 +135,7 @@ export function renderEstimatorPage({ generation } = {}) {
           { className: "cost-kicker-row" },
           el("span", { className: "cost-kicker-dark", text: "KHOẢN 1 · DỰ KIẾN THAM KHẢO" }),
           el("span", {
-            className: "text-xs",
-            style: "color:#A4B3C9;",
+            className: "text-xs text-on-dark-muted",
             text: rr.applicable
               ? `Hệ số ${formatNumberVi(rr.capped_coeff, 2)} / trần 8,00`
               : "Tính theo danh mục bài hát",
@@ -135,18 +153,16 @@ export function renderEstimatorPage({ generation } = {}) {
                 el("span", { className: "cost-big-unit", text: " / năm" })
               ),
               el("p", {
-                className: "text-xs mt-2",
-                style: "color:#C7D3E4;",
+                className: "text-xs text-on-dark-soft mt-2",
                 text: `Khoảng ${formatVnd(monthlyEst)} mỗi tháng cho diện tích phát nhạc nền.`,
               })
             )
           : el(
               "div",
               {},
-              el("div", { className: "cost-big-dark", style: "font-size:22px;", text: "Xác nhận theo Setlist" }),
+              el("div", { className: "cost-big-dark text-22", text: "Xác nhận theo Setlist" }),
               el("p", {
-                className: "text-xs mt-2",
-                style: "color:#C7D3E4;",
+                className: "text-xs text-on-dark-soft mt-2",
                 text: "Biểu diễn Acoustic trực tiếp không áp cố định theo bảng m² nhạc nền.",
               })
             )
@@ -154,7 +170,7 @@ export function renderEstimatorPage({ generation } = {}) {
       el(
         "div",
         { className: "cost-foot-dark" },
-        el("strong", { style: "color:#FFFFFF;", text: "Đơn vị tiếp nhận: " }),
+        el("strong", { className: "text-on-dark", text: "Đơn vị tiếp nhận: " }),
         document.createTextNode(
           "Chủ quán thanh toán trực tiếp cho VCPMC, RIAV hoặc tác giả theo thông báo chính thức. Khoản này không thuộc doanh thu của TuneRight."
         )
@@ -401,8 +417,17 @@ export function renderEstimatorPage({ generation } = {}) {
     required: true,
     on: {
       input: (e) => {
-        const v = Number(e.target.value);
-        if (v >= 1 && v <= 10000) formState.area_sqm = v;
+        const v = parseValidArea(e.target.value);
+        if (v === null) {
+          errorMsg = "Vui lòng nhập diện tích kinh doanh hợp lệ từ 1 đến 10.000 m².";
+          renderResult();
+        } else {
+          formState.area_sqm = v;
+          if (errorMsg) {
+            errorMsg = "";
+            renderResult();
+          }
+        }
       },
     },
   });
@@ -410,13 +435,13 @@ export function renderEstimatorPage({ generation } = {}) {
   const formEl = el(
     "form",
     {
-      className: "panel-studio flex",
-      style: "flex-direction:column; gap:20px;",
+      className: "panel-studio flex-col gap-5",
+      novalidate: true,
       on: {
         submit: (e) => {
           e.preventDefault();
-          const v = Number(areaInput.value);
-          if (!v || v < 1 || v > 10000) {
+          const v = parseValidArea(areaInput.value);
+          if (v === null) {
             errorMsg = "Vui lòng nhập diện tích kinh doanh hợp lệ từ 1 đến 10.000 m².";
             renderResult();
             return;
@@ -429,11 +454,10 @@ export function renderEstimatorPage({ generation } = {}) {
     el(
       "div",
       { className: "flex items-center justify-between gap-2" },
-      el("h2", { style: "font-size:18px;", text: "Thông số quán của bạn" }),
+      el("h2", { className: "text-18", text: "Thông số quán của bạn" }),
       el("button", {
         type: "button",
-        className: "badge badge-neutral",
-        style: "cursor:pointer;",
+        className: "badge badge-neutral cursor-pointer",
         text: "Tình huống minh họa",
         on: {
           click: () => {

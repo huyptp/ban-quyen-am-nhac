@@ -38,6 +38,8 @@ export function el(tag, props = {}, ...children) {
       } else if (key === "value" && (tag === "input" || tag === "textarea" || tag === "select" || tag === "option")) {
         node.value = String(val);
       } else {
+        const lowerKey = key.toLowerCase();
+        if (lowerKey === "style" || lowerKey.startsWith("on")) continue;
         node.setAttribute(key, val === true ? "" : String(val));
       }
     }
@@ -84,6 +86,40 @@ export function svgEl(tag, attrs = {}, ...children) {
 const ICON_SHAPES = {
   chat: [
     ["path", { d: "M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5Z" }],
+  ],
+  headphones: [
+    ["path", { d: "M4 14v-2a8 8 0 0 1 16 0v2" }],
+    ["rect", { x: "3", y: "13", width: "4", height: "7", rx: "2" }],
+    ["rect", { x: "17", y: "13", width: "4", height: "7", rx: "2" }],
+  ],
+  calculator: [
+    ["rect", { x: "5", y: "3", width: "14", height: "18", rx: "2" }],
+    ["rect", { x: "8", y: "6", width: "8", height: "3", rx: "0.5" }],
+    ["circle", { cx: "8.5", cy: "12.5", r: "0.8", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "12", cy: "12.5", r: "0.8", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "15.5", cy: "12.5", r: "0.8", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "8.5", cy: "16.5", r: "0.8", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "12", cy: "16.5", r: "0.8", fill: "currentColor", stroke: "none" }],
+    ["circle", { cx: "15.5", cy: "16.5", r: "0.8", fill: "currentColor", stroke: "none" }],
+  ],
+  zap: [
+    ["path", { d: "M13 2 4 14h7l-1 8 9-12h-7l1-8Z" }],
+  ],
+  layers: [
+    ["path", { d: "m12 3 9 4.5-9 4.5-9-4.5L12 3Z" }],
+    ["path", { d: "m3 12 9 4.5 9-4.5" }],
+    ["path", { d: "m3 16.5 9 4.5 9-4.5" }],
+  ],
+  chartUp: [
+    ["rect", { x: "4", y: "14", width: "3.5", height: "6", rx: "0.8" }],
+    ["rect", { x: "10.25", y: "10.5", width: "3.5", height: "9.5", rx: "0.8" }],
+    ["rect", { x: "16.5", y: "7", width: "3.5", height: "13", rx: "0.8" }],
+    ["path", { d: "M4 9.5 11.5 4l3.5 2.5L20 3" }],
+    ["path", { d: "M16.5 3H20v3.5" }],
+  ],
+  tag: [
+    ["path", { d: "M20.5 13.4 13.4 20.5a2 2 0 0 1-2.8 0L3.5 13.4V4.5a1 1 0 0 1 1-1h8.9l7.1 7.1a2 2 0 0 1 0 2.8Z" }],
+    ["circle", { cx: "8.5", cy: "8.5", r: "1.2", fill: "currentColor", stroke: "none" }],
   ],
   arrowRight: [
     ["path", { d: "M5 12h14" }],
@@ -233,4 +269,31 @@ export function icon(name, size = 16, className = "") {
     svg.appendChild(svgEl(shapeTag, attrs));
   }
   return svg;
+}
+
+export function createZaloBadgeSvg(size = 20, className = "") {
+  return svgEl(
+    "svg",
+    {
+      width: size,
+      height: size,
+      viewBox: "0 0 24 24",
+      "aria-hidden": "true",
+      class: className ? `tr-icon zalo-badge-svg ${className}` : "tr-icon zalo-badge-svg",
+    },
+    svgEl("path", {
+      class: "zalo-badge-bg",
+      d: "M12 2C6.48 2 2 6.08 2 11.1c0 2.77 1.37 5.25 3.53 6.91L4.6 21.6l3.9-1.56c1.09.36 2.28.56 3.5.56 5.52 0 10-4.08 10-9.5C22 6.08 17.52 2 12 2Z",
+    }),
+    svgEl(
+      "text",
+      {
+        x: "12",
+        y: "13.6",
+        "text-anchor": "middle",
+        class: "zalo-badge-label",
+      },
+      document.createTextNode("Zalo")
+    )
+  );
 }

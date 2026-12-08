@@ -193,8 +193,8 @@ function buildAdminShell({ section, title, subtitle, mainContent }) {
         el(
           "div",
           {},
-          el("div", { className: "fw-700", style: "font-size:15px; color:#FFFFFF;", text: "TuneRight Nội bộ" }),
-          el("div", { className: "text-xs", style: "color:#A4B3C9;", text: "Đội 9 thành viên · 6 bộ phận" })
+          el("div", { className: "fw-700 text-md text-on-dark", text: "TuneRight Nội bộ" }),
+          el("div", { className: "text-xs text-on-dark-muted", text: "Đội 9 thành viên · 6 bộ phận" })
         )
       ),
       el(
@@ -235,15 +235,15 @@ function buildAdminShell({ section, title, subtitle, mainContent }) {
     el(
       "div",
       { className: "admin-user-foot" },
-      el("div", { className: "fw-700", style: "color:#FFFFFF;", text: `${user.email_masked}` }),
-      el("div", { className: "text-xs mt-1", style: "color:#A4B3C9;", text: labelOf(ROLE_LABELS, role) }),
+      el("div", { className: "fw-700 text-on-dark", text: `${user.email_masked}` }),
+      el("div", { className: "text-xs mt-1 text-on-dark-muted", text: labelOf(ROLE_LABELS, role) }),
       user.mfa_enforced && user.mfa_verified
-        ? el("div", { className: "text-xs mt-1", style: "color:#6EE7B7;", text: "Đã xác thực mã 2 lớp" })
+        ? el("div", { className: "text-xs mt-1 text-on-dark-ok", text: "Đã xác thực mã 2 lớp" })
         : null,
       el(
         "div",
         { className: "flex gap-2 mt-3" },
-        el("a", { href: "/", className: "btn btn-sm btn-outline-dark", style: "flex:1;", text: "Trang chủ" }),
+        el("a", { href: "/", className: "btn btn-sm btn-outline-dark flex-1", text: "Trang chủ" }),
         el(
           "button",
           {
@@ -281,7 +281,7 @@ function buildAdminShell({ section, title, subtitle, mainContent }) {
       "div",
       {},
       el("div", { className: "text-xs text-muted", text: subtitle || "Cổng Quản trị Nội bộ TuneRight" }),
-      el("h1", { style: "font-size:24px; margin-top:2px;", text: title })
+      el("h1", { className: "text-24 mt-0-5", text: title })
     ),
     el(
       "div",
@@ -309,7 +309,7 @@ function buildAdminShell({ section, title, subtitle, mainContent }) {
  * ========================================================================== */
 
 function renderSalarySummaryCard(versions, canEdit, onAdded) {
-  const card = el("div", { className: "panel flex", style: "flex-direction:column; gap:12px;" });
+  const card = el("div", { className: "panel flex-col gap-3" });
   card.appendChild(
     el(
       "div",
@@ -327,16 +327,13 @@ function renderSalarySummaryCard(versions, canEdit, onAdded) {
       el(
         "div",
         {
-          style: v.is_active
-            ? "padding:12px 14px; background:var(--info-bg); border:1px solid var(--info-line); border-radius:4px;"
-            : "padding:12px 14px; background:var(--bg-studio); border:1px solid var(--line); border-radius:4px;",
+          className: v.is_active ? "salary-version-row is-active" : "salary-version-row",
         },
         el(
           "div",
           { className: "flex items-center justify-between gap-2" },
           el("strong", {
-            className: `mono ${v.is_active ? "text-cobalt" : "text-night"}`,
-            style: "font-size:17px;",
+            className: `mono text-17 ${v.is_active ? "text-purple" : "text-night"}`,
             text: formatVnd(v.amount_vnd),
           }),
           el("span", {
@@ -362,8 +359,7 @@ function renderSalarySummaryCard(versions, canEdit, onAdded) {
       el(
         "form",
         {
-          className: "flex mt-2",
-          style: "flex-direction:column; gap:10px; padding-top:14px; border-top:1px solid var(--line);",
+          className: "flex-col gap-2-5 mt-2 pt-3-5 border-t-line",
           on: {
             submit: async (e) => {
               e.preventDefault();
@@ -551,7 +547,7 @@ async function renderPoaReviewSection(gen = getRouteGeneration()) {
       el(
         "div",
         { className: "panel mb-6" },
-        el("h2", { style: "font-size:20px;", text: "Hàng đợi thẩm định Giấy ủy quyền đang trống" }),
+        el("h2", { className: "text-20", text: "Hàng đợi thẩm định Giấy ủy quyền đang trống" }),
         el("p", {
           className: "text-sm text-muted mt-2",
           text: "Hiện không còn Giấy ủy quyền nào ở trạng thái chờ Bộ phận Pháp lý kiểm tra.",
@@ -611,7 +607,7 @@ async function renderPoaReviewSection(gen = getRouteGeneration()) {
           : "Phê duyệt ủy quyền — Cần đủ 6 tiêu chí";
       }
 
-      const criteriaList = el("div", { className: "flex", style: "flex-direction:column; gap:10px;" });
+      const criteriaList = el("div", { className: "flex-col gap-2-5" });
       criteriaDefs.forEach((crit, idx) => {
         const cb = el("input", { type: "checkbox", checked: false });
         const row = el(
@@ -690,14 +686,14 @@ async function renderPoaReviewSection(gen = getRouteGeneration()) {
 
       const leftInspection = el(
         "div",
-        { className: "panel flex", style: "flex-direction:column; gap:14px;" },
+        { className: "panel flex-col gap-3-5" },
         el(
           "div",
           { className: "flex items-start justify-between gap-2 flex-wrap" },
           el(
             "div",
             {},
-            el("h2", { style: "font-size:19px;", text: "Sáu tiêu chí kiểm tra bắt buộc theo Bộ luật Dân sự 2015" }),
+            el("h2", { className: "text-19", text: "Sáu tiêu chí kiểm tra bắt buộc theo Bộ luật Dân sự 2015" }),
             counterSpan
           ),
           el("span", { className: "badge badge-warn", text: "Đang chờ duyệt" })
@@ -719,7 +715,7 @@ async function renderPoaReviewSection(gen = getRouteGeneration()) {
 
       const rightDocCard = el(
         "div",
-        { className: "panel flex", style: "flex-direction:column; gap:14px;" },
+        { className: "panel flex-col gap-3-5" },
         el(
           "div",
           { className: "flex items-center justify-between gap-2 flex-wrap" },
@@ -728,16 +724,15 @@ async function renderPoaReviewSection(gen = getRouteGeneration()) {
         ),
         el(
           "div",
-          { className: "panel-dark flex", style: "flex-direction:column; gap:12px; padding:16px;" },
+          { className: "panel-dark flex-col gap-3 p-4" },
           el(
             "div",
             { className: "flex items-center justify-between gap-2" },
-            el("span", { className: "mono fw-700 text-sm", style: "color:#FFFFFF;", text: `Giấy ủy quyền ${poa.case_code || ""}` }),
-            el("span", { className: "text-xs", style: "color:#7DD3FC;", text: "Đã kiểm tra tệp gốc" })
+            el("span", { className: "mono fw-700 text-sm text-on-dark", text: `Giấy ủy quyền ${poa.case_code || ""}` }),
+            el("span", { className: "text-xs text-on-dark-info", text: "Đã kiểm tra tệp gốc" })
           ),
           el("p", {
-            className: "text-xs",
-            style: "color:#A4B3C9;",
+            className: "text-xs text-on-dark-muted",
             text: "Lưu trữ mã hóa riêng tư · Không có đường dẫn công khai",
           }),
           el(
@@ -764,8 +759,7 @@ async function renderPoaReviewSection(gen = getRouteGeneration()) {
             )
           ),
           el("div", {
-            className: "text-xs",
-            style: "color:#FCD34D;",
+            className: "text-xs text-on-dark-warn",
             text: "Mọi lượt mở xem tệp đều tự động lưu vào Nhật ký kiểm toán chỉ đọc.",
           })
         ),
@@ -862,7 +856,7 @@ async function renderLeadsSection(gen = getRouteGeneration()) {
         title: `Chuyển yêu cầu ${lead.case_code} thành Hồ sơ dịch vụ`,
         bodyNode: el(
           "div",
-          { className: "flex", style: "flex-direction:column; gap:12px;" },
+          { className: "flex-col gap-3" },
           el("div", { className: "form-group" }, el("label", { className: "form-label", text: "Chọn gói dịch vụ hỗ trợ" }), pkgSelect),
           el("div", { className: "form-group" }, el("label", { className: "form-label", text: "Ghi chú Bước 1 cho chủ quán" }), noteInput)
         ),
@@ -1092,7 +1086,7 @@ async function renderAdminCaseDetailSection(caseId, gen = getRouteGeneration()) 
 
     host.appendChild(renderFiveStepGrid(c.step_number));
 
-    const leftCol = el("div", { className: "flex", style: "flex-direction:column; gap:16px;" });
+    const leftCol = el("div", { className: "flex-col gap-4" });
 
     /* Step Update Panel (Guardrail 1 + Guardrail 4) */
     if (canStep) {
@@ -1118,8 +1112,7 @@ async function renderAdminCaseDetailSection(caseId, gen = getRouteGeneration()) 
         el(
           "form",
           {
-            className: "panel flex",
-            style: "flex-direction:column; gap:14px;",
+            className: "panel flex-col gap-3-5",
             on: {
               submit: async (e) => {
                 e.preventDefault();
@@ -1217,7 +1210,7 @@ async function renderAdminCaseDetailSection(caseId, gen = getRouteGeneration()) 
     );
 
     /* Right Column: Contact Profile + Invoices + POA Status */
-    const rightCol = el("div", { className: "flex", style: "flex-direction:column; gap:16px;" });
+    const rightCol = el("div", { className: "flex-col gap-4" });
     rightCol.appendChild(
       el(
         "div",
@@ -1240,11 +1233,11 @@ async function renderAdminCaseDetailSection(caseId, gen = getRouteGeneration()) 
           ? el("p", { className: "text-sm text-muted", text: "Hồ sơ chưa tải lên Giấy ủy quyền." })
           : el(
               "div",
-              { className: "flex", style: "flex-direction:column; gap:10px;" },
+              { className: "flex-col gap-2-5" },
               ...poas.map((p) =>
                 el(
                   "div",
-                  { className: "panel-studio", style: "padding:12px;" },
+                  { className: "panel-studio p-3" },
                   el("span", { className: badgeClassForPoa(p.status), text: labelOf(POA_STATUS_LABELS, p.status) }),
                   el("p", { className: "text-xs text-muted mt-2", text: humanizeText(p.scope_summary || "—") }),
                   el("div", {
@@ -1266,7 +1259,7 @@ async function renderAdminCaseDetailSection(caseId, gen = getRouteGeneration()) 
           ? el("p", { className: "text-sm text-muted", text: "Chưa phát hành phiếu phí dịch vụ." })
           : el(
               "div",
-              { className: "flex", style: "flex-direction:column; gap:10px;" },
+              { className: "flex-col gap-2-5" },
               ...invoices.map((inv) =>
                 el(
                   "div",
@@ -1473,9 +1466,9 @@ async function renderFinanceSection(gen = getRouteGeneration()) {
         el(
           "div",
           { className: "flex flex-wrap gap-3 items-end" },
-          el("div", { className: "form-group", style: "flex:1 1 200px;" }, el("label", { className: "form-label", text: "Chọn hồ sơ" }), caseSelect),
-          el("div", { className: "form-group", style: "flex:1 1 220px;" }, el("label", { className: "form-label", text: "Gói hỗ trợ" }), pkgSelect),
-          el("div", { className: "form-group", style: "flex:0 1 180px;" }, el("label", { className: "form-label", text: "Phí dịch vụ (VNĐ)" }), amtInput),
+          el("div", { className: "form-group flex-grow-200" }, el("label", { className: "form-label", text: "Chọn hồ sơ" }), caseSelect),
+          el("div", { className: "form-group flex-grow-220" }, el("label", { className: "form-label", text: "Gói hỗ trợ" }), pkgSelect),
+          el("div", { className: "form-group flex-basis-180" }, el("label", { className: "form-label", text: "Phí dịch vụ (VNĐ)" }), amtInput),
           createBtn
         )
       )
@@ -1512,7 +1505,7 @@ async function renderFinanceSection(gen = getRouteGeneration()) {
       title: `Xác nhận thanh toán — ${inv.invoice_code}`,
       bodyNode: el(
         "div",
-        { className: "flex", style: "flex-direction:column; gap:12px;" },
+        { className: "flex-col gap-3" },
         el("p", { className: "text-sm", text: `Số tiền phí dịch vụ: ${formatVnd(inv.amount_vnd)} (không gồm tiền bản quyền).` }),
         el("div", { className: "form-group" }, el("label", { className: "form-label", text: "Phương thức thanh toán" }), methodSelect),
         el("div", { className: "form-group" }, el("label", { className: "form-label", text: "Ghi chú đối soát" }), noteInput)
@@ -1560,7 +1553,7 @@ async function renderFinanceSection(gen = getRouteGeneration()) {
       title: `Xử lý hoàn phí — ${inv.invoice_code}`,
       bodyNode: el(
         "div",
-        { className: "flex", style: "flex-direction:column; gap:12px;" },
+        { className: "flex-col gap-3" },
         el("p", { className: "text-sm text-muted", text: `Hồ sơ ${inv.case_code} đang ở Bước ${inv.step_number}/5 · Giá trị phiếu: ${formatVnd(inv.amount_vnd)}.` }),
         el("div", { className: "form-group" }, el("label", { className: "form-label", text: "Quyết định kế toán" }), decSelect),
         el("div", { className: "form-group" }, el("label", { className: "form-label", text: "Số tiền hoàn nếu chọn hoàn một phần (VNĐ)" }), amtInput),
@@ -1594,7 +1587,7 @@ async function renderFinanceSection(gen = getRouteGeneration()) {
     el(
       "div",
       { className: "panel mb-4 flex flex-wrap gap-3 items-end justify-between" },
-      el("div", { className: "form-group", style: "flex:1 1 280px;" }, el("label", { className: "form-label", text: "Lọc phiếu phí theo hồ sơ" }), filterSelect),
+      el("div", { className: "form-group flex-grow-280" }, el("label", { className: "form-label", text: "Lọc phiếu phí theo hồ sơ" }), filterSelect),
       el("button", {
         type: "button",
         className: "btn btn-outline",
@@ -1649,7 +1642,7 @@ async function renderFinanceSection(gen = getRouteGeneration()) {
       totalPages > 1
         ? el(
             "div",
-            { className: "flex items-center justify-between gap-3 flex-wrap mt-4", style: "padding-top:12px; border-top:1px solid var(--line);" },
+            { className: "flex items-center justify-between gap-3 flex-wrap mt-4 pt-3 border-t-line" },
             el("span", {
               className: "text-xs text-muted",
               text: `Trang ${currentPage + 1} / ${totalPages} (đang xem ${pageSlice.length} trên tổng ${filteredCases.length} hồ sơ)`,
@@ -1730,7 +1723,7 @@ async function renderFinanceSection(gen = getRouteGeneration()) {
                         isFinance
                           ? el(
                               "div",
-                              { className: "flex gap-2", style: "justify-content:flex-end;" },
+                              { className: "flex gap-2 justify-end" },
                               inv.status === "UNPAID" || inv.status === "PENDING_VERIFICATION"
                                 ? el("button", {
                                     type: "button",
@@ -1785,7 +1778,7 @@ async function renderBaseSalarySection(gen = getRouteGeneration()) {
     if (!isRouteActive(gen)) return;
     clear(host);
     host.appendChild(
-      el("div", { style: "max-width:640px;" }, renderSalarySummaryCard(data.versions || [], canEdit, () => renderBaseSalarySection(gen)))
+      el("div", { className: "max-w-640" }, renderSalarySummaryCard(data.versions || [], canEdit, () => renderBaseSalarySection(gen)))
     );
   } catch (err) {
     if (!isRouteActive(gen)) return;
@@ -1843,7 +1836,7 @@ async function renderDsarSection(gen = getRouteGeneration()) {
         title: `${label} — ${labelOf(DSAR_TYPE_LABELS, reqObj.request_type)}`,
         bodyNode: el(
           "div",
-          { className: "flex", style: "flex-direction:column; gap:12px;" },
+          { className: "flex-col gap-3" },
           el("p", { className: "text-sm text-muted", text: `Lý do chủ quán gửi: ${reqObj.reason_text || "Không ghi chú thêm"}` }),
           el("div", { className: "form-group" }, el("label", { className: "form-label", text: "Ghi chú xử lý *" }), noteInput)
         ),
@@ -1883,7 +1876,7 @@ async function renderDsarSection(gen = getRouteGeneration()) {
                   "tbody",
                   {},
                   ...list.map((r) => {
-                    const actions = el("div", { className: "flex gap-2", style: "justify-content:flex-end;" });
+                    const actions = el("div", { className: "flex gap-2 justify-end" });
                     if (user.role === "LEGAL_RISK" && r.status === "SUBMITTED") {
                       actions.appendChild(
                         el("button", {
@@ -2012,9 +2005,9 @@ async function renderUsersSection(gen = getRouteGeneration()) {
         el(
           "div",
           { className: "flex flex-wrap gap-3 items-end" },
-          el("div", { className: "form-group", style: "flex:1 1 200px;" }, el("label", { className: "form-label", text: "Email nhân sự" }), emailInput),
-          el("div", { className: "form-group", style: "flex:1 1 220px;" }, el("label", { className: "form-label", text: "Mật khẩu khởi tạo" }), pwdInput),
-          el("div", { className: "form-group", style: "flex:1 1 180px;" }, el("label", { className: "form-label", text: "Bộ phận" }), roleSelect),
+          el("div", { className: "form-group flex-grow-200" }, el("label", { className: "form-label", text: "Email nhân sự" }), emailInput),
+          el("div", { className: "form-group flex-grow-220" }, el("label", { className: "form-label", text: "Mật khẩu khởi tạo" }), pwdInput),
+          el("div", { className: "form-group flex-grow-180" }, el("label", { className: "form-label", text: "Bộ phận" }), roleSelect),
           createBtn
         )
       )
@@ -2145,7 +2138,7 @@ async function renderAuditSection(gen = getRouteGeneration()) {
     el(
       "div",
       { className: "panel mb-4 flex flex-wrap gap-3 items-end" },
-      el("div", { className: "form-group", style: "flex:1 1 280px;" }, el("label", { className: "form-label", text: "Lọc theo loại sự kiện" }), actionSelect),
+      el("div", { className: "form-group flex-grow-280" }, el("label", { className: "form-label", text: "Lọc theo loại sự kiện" }), actionSelect),
       el("button", { type: "button", className: "btn btn-primary", text: "Lọc nhật ký", on: { click: loadLogs } })
     )
   );

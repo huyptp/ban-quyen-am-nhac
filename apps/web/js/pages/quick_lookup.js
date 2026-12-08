@@ -41,17 +41,30 @@ export function createQuickLookupCard({ compact = false } = {}) {
   });
 
   const resultSlot = el("div", { className: "mt-4", "aria-live": "polite" });
+  let lookingUp = false;
 
   async function doLookup(e) {
     e.preventDefault();
+    if (lookingUp) return;
     clear(resultSlot);
+
+    const caseCode = codeInput.value.trim();
+    const verificationValue = verifInput.value.trim();
+    if (!caseCode || !verificationValue) {
+      resultSlot.appendChild(
+        renderNotice("err", "Vui lòng nhập đầy đủ Mã hồ sơ và 4 số cuối điện thoại hoặc email xác nhận.")
+      );
+      return;
+    }
+
+    lookingUp = true;
     submitBtn.disabled = true;
     submitBtn.textContent = "Đang kiểm tra...";
 
     try {
       const data = await api.post("/api/v1/cases/quick-lookup", {
-        case_code: codeInput.value.trim(),
-        verification_value: verifInput.value.trim(),
+        case_code: caseCode,
+        verification_value: verificationValue,
       });
 
       const stepNum = Number(data.current_step_number || 0);
@@ -62,27 +75,21 @@ export function createQuickLookupCard({ compact = false } = {}) {
         resultSlot.appendChild(
           el(
             "div",
-            {
-              style:
-                "background:#162236; border:1px solid #2A3B56; border-radius:4px; padding:14px 16px; display:flex; align-items:flex-start; justify-content:space-between; gap:12px;",
-            },
+            { className: "quick-lookup-result-dark" },
             el(
               "div",
               {},
               el("div", {
-                className: "fw-700",
-                style: "color:#FFFFFF; font-size:14px;",
+                className: "fw-700 text-base text-on-dark",
                 text: stepNum > 0 ? `Đang ở Bước ${stepNum} trên 5 · ${statusText}` : statusText,
               }),
               el("div", {
-                className: "text-xs mt-1",
-                style: "color:#A4B3C9;",
+                className: "text-xs text-on-dark-muted mt-1",
                 text: `${pkgText} · Hoàn toàn không hiển thị dữ liệu cá nhân.`,
               })
             ),
             el("span", {
-              className: "mono text-xs",
-              style: "color:#A4B3C9; white-space:nowrap;",
+              className: "mono text-xs text-on-dark-muted whitespace-nowrap",
               text: formatDateVi(data.last_updated_at),
             })
           )
@@ -91,7 +98,7 @@ export function createQuickLookupCard({ compact = false } = {}) {
         resultSlot.appendChild(
           el(
             "div",
-            { className: "flex", style: "flex-direction:column; gap:16px;" },
+            { className: "flex-col gap-4" },
             el(
               "div",
               { className: "panel-dark" },
@@ -101,7 +108,7 @@ export function createQuickLookupCard({ compact = false } = {}) {
                 el(
                   "div",
                   {},
-                  el("div", { className: "text-xs", style: "color:#A4B3C9;", text: "Mã hồ sơ đang xem" }),
+                  el("div", { className: "text-xs text-on-dark-muted", text: "Mã hồ sơ đang xem" }),
                   el("div", { className: "triage-case-code", text: data.case_code })
                 ),
                 el("span", {
@@ -110,8 +117,7 @@ export function createQuickLookupCard({ compact = false } = {}) {
                 })
               ),
               el("p", {
-                className: "text-sm mt-3",
-                style: "color:#C7D3E4;",
+                className: "text-sm text-on-dark-soft mt-3",
                 text: `${pkgText} · Cập nhật ngày ${formatDateVi(data.last_updated_at)} · Không hiển thị tên, số điện thoại hay giấy tờ.`,
               })
             ),
@@ -149,6 +155,7 @@ export function createQuickLookupCard({ compact = false } = {}) {
         renderNotice("err", err.message || "Không tìm thấy hồ sơ khớp mã hồ sơ và thông tin xác nhận.")
       );
     } finally {
+      lookingUp = false;
       submitBtn.disabled = false;
       submitBtn.textContent = compact ? "Xem bước" : "Tra cứu tiến độ";
     }
@@ -171,29 +178,29 @@ export function createQuickLookupCard({ compact = false } = {}) {
   if (compact) {
     return el(
       "div",
-      { className: "panel-dark flex", style: "flex-direction:column; justify-content:space-between;" },
+      { className: "panel-dark flex-col justify-between" },
       el(
         "div",
         {},
         el(
           "div",
           { className: "flex items-center justify-between gap-2 flex-wrap mb-2" },
-          el("h3", { style: "color:#FFFFFF;", text: "Tra cứu nhanh không cần đăng nhập" }),
+          el("h3", { className: "text-on-dark", text: "Tra cứu nhanh không cần đăng nhập" }),
           el("span", { className: "badge badge-dark", text: "Không lộ thông tin cá nhân" })
         ),
         el("p", {
-          className: "text-sm",
-          style: "color:#A4B3C9;",
+          className: "text-sm text-on-dark-muted",
           text: "Chủ quán chỉ cần nhập Mã hồ sơ và 4 số cuối điện thoại để xem hồ sơ đang tới bước mấy. Hệ thống tuyệt đối không hiện tên, số điện thoại hay giấy tờ ở màn hình này.",
         }),
         el(
           "form",
           {
             className: "flex flex-wrap gap-2 mt-4",
+            novalidate: true,
             on: { submit: doLookup },
           },
-          el("div", { style: "flex:1 1 150px;" }, codeInput),
-          el("div", { style: "flex:1 1 140px;" }, verifInput),
+          el("div", { className: "flex-grow-150" }, codeInput),
+          el("div", { className: "flex-grow-140" }, verifInput),
           submitBtn
         ),
         resultSlot
@@ -208,14 +215,14 @@ export function createQuickLookupCard({ compact = false } = {}) {
     el(
       "div",
       { className: "flex items-center justify-between gap-3 flex-wrap mb-4" },
-      el("h2", { style: "font-size:20px;", text: "Kiểm tra bước xử lý hồ sơ" }),
+      el("h2", { className: "text-20", text: "Kiểm tra bước xử lý hồ sơ" }),
       demoFillBtn
     ),
     el(
       "form",
       {
-        className: "flex",
-        style: "flex-direction:column; gap:16px;",
+        className: "flex-col gap-4",
+        novalidate: true,
         on: { submit: doLookup },
       },
       el(
@@ -271,10 +278,10 @@ export function renderQuickLookupPage() {
     ),
     el(
       "section",
-      { style: "padding-block: 36px 56px;" },
+      { className: "section-pad-lg" },
       el(
         "div",
-        { className: "container", style: "max-width: 860px;" },
+        { className: "container max-w-860" },
         createQuickLookupCard({ compact: false })
       )
     )

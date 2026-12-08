@@ -53,20 +53,36 @@ export function renderClientLoginPage() {
   });
   const submitBtn = el("button", {
     type: "submit",
-    className: "btn btn-night btn-full btn-lg",
+    className: "btn btn-primary btn-full btn-lg",
     text: "Đăng nhập Cổng Chủ quán",
   });
+  let submitting = false;
 
   async function onSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
     clear(errSlot);
+
+    const email = emailInput.value.trim();
+    const password = pwdInput.value;
+    if (!email || !password) {
+      errSlot.appendChild(renderNotice("err", "Vui lòng nhập đầy đủ email và mật khẩu để đăng nhập."));
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errSlot.appendChild(renderNotice("err", "Địa chỉ email chưa đúng định dạng. Vui lòng kiểm tra lại."));
+      emailInput.focus();
+      return;
+    }
+
+    submitting = true;
     submitBtn.disabled = true;
     submitBtn.textContent = "Đang xác thực...";
 
     try {
       const resp = await api.post("/api/v1/auth/login", {
-        email: emailInput.value.trim(),
-        password: pwdInput.value,
+        email,
+        password,
       });
       setAuth(resp);
       showToast("Đăng nhập thành công.", "ok");
@@ -83,6 +99,7 @@ export function renderClientLoginPage() {
     } catch (err) {
       errSlot.appendChild(renderNotice("err", err.message || "Email hoặc mật khẩu chưa chính xác."));
     } finally {
+      submitting = false;
       submitBtn.disabled = false;
       submitBtn.textContent = "Đăng nhập Cổng Chủ quán";
     }
@@ -97,7 +114,7 @@ export function renderClientLoginPage() {
       el(
         "div",
         { className: "panel" },
-        el("h1", { style: "font-size:26px;", text: "Đăng nhập Cổng Chủ quán" }),
+        el("h1", { className: "text-26", text: "Đăng nhập Cổng Chủ quán" }),
         el("p", {
           className: "text-sm text-muted mt-2 mb-6",
           text: "Theo dõi tiến độ 5 bước, tải giấy tờ trong kho mã hóa riêng tư, xem phiếu phí dịch vụ và quản lý quyền dữ liệu cá nhân.",
@@ -105,7 +122,7 @@ export function renderClientLoginPage() {
         errSlot,
         el(
           "form",
-          { className: "flex", style: "flex-direction:column; gap:16px;", on: { submit: onSubmit } },
+          { className: "flex-col gap-4", novalidate: true, on: { submit: onSubmit } },
           el(
             "div",
             { className: "form-group" },
@@ -122,7 +139,7 @@ export function renderClientLoginPage() {
         ),
         el(
           "div",
-          { className: "mt-6 pt-4", style: "border-top:1px solid var(--line); padding-top:16px;" },
+          { className: "mt-6 pt-4 border-t-line" },
           el(
             "p",
             { className: "text-sm text-muted" },
@@ -139,26 +156,26 @@ export function renderClientLoginPage() {
       ),
       el(
         "aside",
-        { className: "panel-dark flex", style: "flex-direction:column; gap:18px;" },
-        el("h2", { style: "color:#FFFFFF; font-size:20px;", text: "Không gian hồ sơ riêng tư của quán" }),
+        { className: "panel-dark flex-col gap-4-5" },
+        el("h2", { className: "text-on-dark text-20", text: "Không gian hồ sơ riêng tư của quán" }),
         el(
           "ul",
           { className: "checklist-list" },
           el(
             "li",
-            { className: "checklist-item", style: "color:#D6DFEC;" },
+            { className: "checklist-item text-on-dark-soft" },
             icon("lock", 16),
             el("span", { text: "Chỉ đúng tài khoản Chủ quán mới xem được hồ sơ, danh sách bài hát và giấy tờ đã tải lên." })
           ),
           el(
             "li",
-            { className: "checklist-item", style: "color:#D6DFEC;" },
+            { className: "checklist-item text-on-dark-soft" },
             icon("shieldCheck", 16),
             el("span", { text: "Phiên đăng nhập bảo vệ bằng Cookie an toàn, tự động khóa tạm 15 phút nếu nhập sai 5 lần liên tiếp." })
           ),
           el(
             "li",
-            { className: "checklist-item", style: "color:#D6DFEC;" },
+            { className: "checklist-item text-on-dark-soft" },
             icon("file", 16),
             el("span", { text: "Bạn luôn có quyền đơn phương thu hồi Giấy ủy quyền bất cứ lúc nào theo Bộ luật Dân sự 2015." })
           )
@@ -166,11 +183,8 @@ export function renderClientLoginPage() {
         isStagingMode()
           ? el(
               "div",
-              {
-                style:
-                  "padding:12px 14px; border:1px solid #2A3B56; border-radius:4px; background:#162236; font-size:12.5px; color:#C7D3E4;",
-              },
-              el("strong", { style: "color:#FFFFFF; display:block; margin-bottom:4px;", text: "Môi trường chạy thử" }),
+              { className: "panel-dark-inset" },
+              el("strong", { text: "Môi trường chạy thử" }),
               document.createTextNode(
                 "Bạn có thể tạo tài khoản Chủ quán mới hoặc đăng nhập bằng tài khoản thử nghiệm được cấp (ví dụ client.demo@tuneright.local)."
               )
@@ -178,10 +192,10 @@ export function renderClientLoginPage() {
           : null,
         el(
           "div",
-          { style: "padding-top:12px; border-top:1px solid var(--line-dark);" },
+          { className: "pt-3 border-t-dark" },
           el("a", {
             href: "/quan-tri/dang-nhap",
-            style: "color:#93C5FD; font-size:13px; text-decoration:none;",
+            className: "text-on-dark-link text-sm no-underline",
             text: "Nhân sự nội bộ TuneRight? Chuyển sang Cổng Quản trị →",
           })
         )
@@ -268,34 +282,59 @@ export function renderClientRegisterPage({ query }) {
     text: "Tạo tài khoản — Cần đánh dấu đồng ý",
   });
 
+  let submitting = false;
+
   function syncConsent() {
-    submitBtn.disabled = !consentCb.checked;
+    submitBtn.disabled = !consentCb.checked || submitting;
     submitBtn.className = consentCb.checked
       ? "btn btn-primary btn-full btn-lg"
       : "btn btn-locked btn-full btn-lg";
-    submitBtn.textContent = consentCb.checked
-      ? "Tạo tài khoản Chủ quán →"
-      : "Tạo tài khoản — Cần đánh dấu đồng ý";
+    submitBtn.textContent = submitting
+      ? "Đang khởi tạo tài khoản..."
+      : consentCb.checked
+        ? "Tạo tài khoản Chủ quán →"
+        : "Tạo tài khoản — Cần đánh dấu đồng ý";
   }
   consentCb.addEventListener("change", syncConsent);
 
   async function onSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
     clear(errSlot);
+
+    const fullName = nameInput.value.trim();
+    const email = emailInput.value.trim();
+    const password = pwdInput.value;
+
+    if (!fullName) {
+      errSlot.appendChild(renderNotice("err", "Vui lòng nhập họ tên chủ quán."));
+      nameInput.focus();
+      return;
+    }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      errSlot.appendChild(renderNotice("err", "Vui lòng nhập địa chỉ email hợp lệ."));
+      emailInput.focus();
+      return;
+    }
+    if (password.length < 10) {
+      errSlot.appendChild(renderNotice("err", "Mật khẩu cần tối thiểu 10 ký tự gồm chữ hoa, chữ thường và chữ số."));
+      pwdInput.focus();
+      return;
+    }
     if (!consentCb.checked) {
       errSlot.appendChild(renderNotice("err", "Vui lòng đánh dấu đồng ý Chính sách bảo vệ dữ liệu cá nhân."));
       return;
     }
 
-    submitBtn.disabled = true;
-    submitBtn.textContent = "Đang khởi tạo tài khoản...";
+    submitting = true;
+    syncConsent();
 
     try {
       const resp = await api.post("/api/v1/auth/register", {
-        full_name: nameInput.value.trim(),
-        email: emailInput.value.trim(),
+        full_name: fullName,
+        email,
         phone: phoneInput.value.trim() || null,
-        password: pwdInput.value,
+        password,
         consent_account: true,
         policy_version: "v1.0",
         link_case_code: linkCodeInput.value.trim() || null,
@@ -311,6 +350,7 @@ export function renderClientRegisterPage({ query }) {
       );
       navigate("/khach-hang/ho-so");
     } catch (err) {
+      submitting = false;
       errSlot.appendChild(renderNotice("err", err.message || "Không thể tạo tài khoản. Vui lòng kiểm tra lại thông tin."));
       syncConsent();
     }
@@ -321,11 +361,11 @@ export function renderClientRegisterPage({ query }) {
     { className: "auth-section" },
     el(
       "div",
-      { className: "container", style: "max-width:680px;" },
+      { className: "container max-w-680" },
       el(
         "div",
         { className: "panel" },
-        el("h1", { style: "font-size:26px;", text: "Tạo tài khoản Chủ quán" }),
+        el("h1", { className: "text-26", text: "Tạo tài khoản Chủ quán" }),
         el("p", {
           className: "text-sm text-muted mt-2 mb-6",
           text: "Tạo tài khoản miễn phí để theo dõi quy trình 5 bước, tải lên giấy tờ được mã hóa riêng tư và quản lý đầy đủ quyền dữ liệu cá nhân.",
@@ -333,7 +373,7 @@ export function renderClientRegisterPage({ query }) {
         errSlot,
         el(
           "form",
-          { className: "flex", style: "flex-direction:column; gap:16px;", on: { submit: onSubmit } },
+          { className: "flex-col gap-4", novalidate: true, on: { submit: onSubmit } },
           el(
             "div",
             { className: "form-grid-2" },
@@ -368,7 +408,7 @@ export function renderClientRegisterPage({ query }) {
           ),
           el(
             "div",
-            { className: "panel-studio", style: "padding:14px 16px;" },
+            { className: "panel-studio p-3-5" },
             el("div", { className: "fw-700 text-sm text-night mb-2", text: "Gắn sẵn hồ sơ sàng lọc đã gửi (tùy chọn)" }),
             el(
               "div",
@@ -389,7 +429,7 @@ export function renderClientRegisterPage({ query }) {
           ),
           el(
             "div",
-            { className: "consent-box", style: "margin-top:4px;" },
+            { className: "consent-box mt-1" },
             el(
               "div",
               { className: "consent-box-head" },
@@ -457,20 +497,31 @@ export function renderAdminLoginPage() {
   });
   const submitBtn = el("button", {
     type: "submit",
-    className: "btn btn-night btn-full btn-lg",
+    className: "btn btn-primary btn-full btn-lg",
     text: "Đăng nhập Cổng Nội bộ",
   });
+  let submitting = false;
 
   async function onSubmit(e) {
     e.preventDefault();
+    if (submitting) return;
     clear(errSlot);
+
+    const email = emailInput.value.trim();
+    const password = pwdInput.value;
+    if (!email || !password) {
+      errSlot.appendChild(renderNotice("err", "Vui lòng nhập đầy đủ email nhân sự và mật khẩu."));
+      return;
+    }
+
+    submitting = true;
     submitBtn.disabled = true;
     submitBtn.textContent = "Đang xác thực nhân sự...";
 
     try {
       const resp = await api.post("/api/v1/auth/login", {
-        email: emailInput.value.trim(),
-        password: pwdInput.value,
+        email,
+        password,
       });
       setAuth(resp);
       if (!isInternalRole(resp.role)) {
@@ -488,6 +539,7 @@ export function renderAdminLoginPage() {
     } catch (err) {
       errSlot.appendChild(renderNotice("err", err.message || "Thông tin đăng nhập nội bộ không chính xác."));
     } finally {
+      submitting = false;
       submitBtn.disabled = false;
       submitBtn.textContent = "Đăng nhập Cổng Nội bộ";
     }
@@ -503,7 +555,7 @@ export function renderAdminLoginPage() {
         "div",
         { className: "panel" },
         el("span", { className: "badge badge-neutral mb-3", text: "Khu vực dành riêng cho đội 9 thành viên · 6 bộ phận" }),
-        el("h1", { style: "font-size:26px;", text: "Đăng nhập Cổng Quản trị Nội bộ" }),
+        el("h1", { className: "text-26", text: "Đăng nhập Cổng Quản trị Nội bộ" }),
         el("p", {
           className: "text-sm text-muted mt-2 mb-6",
           text: "Bộ phận Quản trị viên, Pháp lý và Kế toán bắt buộc nhập mã xác thực 2 lớp sau bước mật khẩu.",
@@ -511,7 +563,7 @@ export function renderAdminLoginPage() {
         errSlot,
         el(
           "form",
-          { className: "flex", style: "flex-direction:column; gap:16px;", on: { submit: onSubmit } },
+          { className: "flex-col gap-4", novalidate: true, on: { submit: onSubmit } },
           el(
             "div",
             { className: "form-group" },
@@ -529,28 +581,24 @@ export function renderAdminLoginPage() {
       ),
       el(
         "aside",
-        { className: "panel-dark flex", style: "flex-direction:column; gap:14px;" },
-        el("h2", { style: "color:#FFFFFF; font-size:19px;", text: "Nguyên tắc phân quyền 6 bộ phận" }),
+        { className: "panel-dark flex-col gap-3-5" },
+        el("h2", { className: "text-on-dark text-19", text: "Nguyên tắc phân quyền 6 bộ phận" }),
         el("p", {
-          className: "text-sm",
-          style: "color:#A4B3C9;",
+          className: "text-sm text-on-dark-muted",
           text: "Mỗi tài khoản chỉ nhìn thấy đúng dữ liệu phục vụ công việc của mình. Toàn bộ thao tác nhạy cảm và lượt mở tệp gốc đều được ghi vào Nhật ký kiểm toán chỉ đọc.",
         }),
         el(
           "ul",
           { className: "checklist-list" },
-          el("li", { className: "checklist-item", style: "color:#D6DFEC;" }, icon("key", 15), el("span", { text: "Quản trị viên, Pháp lý, Kế toán: bắt buộc xác thực 2 lớp 6 chữ số." })),
-          el("li", { className: "checklist-item", style: "color:#D6DFEC;" }, icon("shieldCheck", 15), el("span", { text: "Chỉ Bộ phận Pháp lý có quyền thẩm định 6 tiêu chí và phê duyệt Giấy ủy quyền." })),
-          el("li", { className: "checklist-item", style: "color:#D6DFEC;" }, icon("lock", 15), el("span", { text: "Kinh doanh, Kế toán và CSKH bị chặn xem bản chụp CCCD và Giấy ủy quyền." }))
+          el("li", { className: "checklist-item text-on-dark-soft" }, icon("key", 15), el("span", { text: "Quản trị viên, Pháp lý, Kế toán: bắt buộc xác thực 2 lớp 6 chữ số." })),
+          el("li", { className: "checklist-item text-on-dark-soft" }, icon("shieldCheck", 15), el("span", { text: "Chỉ Bộ phận Pháp lý có quyền thẩm định 6 tiêu chí và phê duyệt Giấy ủy quyền." })),
+          el("li", { className: "checklist-item text-on-dark-soft" }, icon("lock", 15), el("span", { text: "Kinh doanh, Kế toán và CSKH bị chặn xem bản chụp CCCD và Giấy ủy quyền." }))
         ),
         isStagingMode()
           ? el(
               "div",
-              {
-                style:
-                  "padding:12px 14px; border:1px solid #2A3B56; border-radius:4px; background:#162236; font-size:12px; color:#C7D3E4;",
-              },
-              el("strong", { style: "color:#FFFFFF; display:block; margin-bottom:4px;", text: "Môi trường chạy thử nội bộ" }),
+              { className: "panel-dark-inset" },
+              el("strong", { text: "Môi trường chạy thử nội bộ" }),
               document.createTextNode(
                 "Vui lòng sử dụng tài khoản nhân sự nội bộ và mã xác thực 2 lớp do Quản trị viên cấp phát."
               )
@@ -587,8 +635,7 @@ export function renderAdminMfaPage() {
     inputmode: "numeric",
     pattern: "[0-9]{6}",
     maxLength: "6",
-    className: "form-input mono",
-    style: "font-size:22px; letter-spacing:0.25em; text-align:center;",
+    className: "form-input mono otp-input",
     placeholder: "000000",
     autocomplete: "one-time-code",
     required: true,
@@ -612,7 +659,7 @@ export function renderAdminMfaPage() {
       setupSlot.appendChild(
         el(
           "div",
-          { className: "panel-studio flex", style: "flex-direction:column; gap:10px;" },
+          { className: "panel-studio flex-col gap-2-5" },
           el("div", { className: "fw-700 text-sm text-night", text: "Thiết lập ứng dụng xác thực lần đầu (Google Authenticator / Authy)" }),
           el("p", { className: "text-xs text-muted", text: data.note_vi }),
           el(
@@ -635,7 +682,7 @@ export function renderAdminMfaPage() {
               el("span", { text: "Chép khóa" })
             )
           ),
-          el("div", { className: "text-xs text-muted mono", style: "word-break:break-all;", text: data.otpauth_uri })
+          el("div", { className: "text-xs text-muted mono break-all", text: data.otpauth_uri })
         )
       );
     } catch (err) {
@@ -648,13 +695,21 @@ export function renderAdminMfaPage() {
     e.preventDefault();
     if (verifying) return;
     clear(errSlot);
+
+    const code = codeInput.value.trim();
+    if (!/^[0-9]{6}$/.test(code)) {
+      errSlot.appendChild(renderNotice("err", "Vui lòng nhập đủ 6 chữ số từ ứng dụng xác thực."));
+      codeInput.focus();
+      return;
+    }
+
     verifying = true;
     verifyBtn.disabled = true;
     verifyBtn.textContent = "Đang kiểm tra mã 6 số...";
     try {
       await ensureCsrfToken();
       const resp = await api.post("/api/v1/auth/mfa/verify", {
-        code: codeInput.value.trim(),
+        code,
       });
       setAuth({
         ...resp,
@@ -690,7 +745,7 @@ export function renderAdminMfaPage() {
     { className: "auth-section" },
     el(
       "div",
-      { className: "container", style: "max-width:540px;" },
+      { className: "container max-w-540" },
       el(
         "div",
         { className: "panel" },
@@ -700,7 +755,7 @@ export function renderAdminMfaPage() {
           el("span", { className: "badge badge-info", text: labelOf(ROLE_LABELS, user.role) }),
           el("span", { className: "text-xs text-muted", text: user.email_masked })
         ),
-        el("h1", { style: "font-size:24px;", text: "Xác thực 2 lớp bắt buộc" }),
+        el("h1", { className: "text-24", text: "Xác thực 2 lớp bắt buộc" }),
         el("p", {
           className: "text-sm text-muted mt-2 mb-5",
           text: allowFirstTimeSetup
@@ -711,7 +766,7 @@ export function renderAdminMfaPage() {
         setupSlot,
         el(
           "form",
-          { className: "flex", style: "flex-direction:column; gap:16px;", on: { submit: onVerify } },
+          { className: "flex-col gap-4", novalidate: true, on: { submit: onVerify } },
           el(
             "div",
             { className: "form-group" },
@@ -722,7 +777,7 @@ export function renderAdminMfaPage() {
         ),
         el(
           "div",
-          { className: "flex items-center justify-between gap-3 flex-wrap mt-5", style: "padding-top:14px; border-top:1px solid var(--line);" },
+          { className: "flex items-center justify-between gap-3 flex-wrap mt-5 pt-3-5 border-t-line" },
           bottomAction,
           el("a", { href: "/", className: "text-xs text-muted", text: "Về trang chủ" })
         )

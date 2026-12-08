@@ -160,7 +160,7 @@ export function renderTriagePage({ query, generation }) {
   acousticFreqWrap.appendChild(acousticFreqInput);
 
   function syncAcousticVisibility() {
-    acousticFreqWrap.style.display = selectedUsageModes.has("LIVE_ACOUSTIC") ? "flex" : "none";
+    acousticFreqWrap.classList.toggle("is-hidden", !selectedUsageModes.has("LIVE_ACOUSTIC"));
   }
 
   const usageChipContainer = el("div", { className: "chip-group" });
@@ -403,14 +403,14 @@ export function renderTriagePage({ query, generation }) {
         el(
           "div",
           { className: "flex items-center justify-between gap-2 mb-4" },
-          el("h2", { style: "font-size:18px;", text: "Phần 2 · Tờ kết quả tóm tắt ngay sau khi gửi" }),
+          el("h2", { className: "text-18", text: "Phần 2 · Tờ kết quả tóm tắt ngay sau khi gửi" }),
           el("span", { className: "badge badge-neutral", text: "Phản hồi tức thì" })
         )
       );
       resultHost.appendChild(
         el(
           "div",
-          { className: "panel-studio flex", style: "flex-direction:column; gap:16px;" },
+          { className: "panel-studio flex-col gap-4" },
           el("p", {
             className: "text-sm",
             text: "Ngay khi bạn hoàn tất biểu mẫu bên trái và chủ động đánh dấu đồng ý xử lý dữ liệu, hệ thống sẽ trả về ngay tại đây:",
@@ -476,7 +476,7 @@ export function renderTriagePage({ query, generation }) {
       el(
         "div",
         { className: "flex items-center justify-between gap-2 mb-4" },
-        el("h2", { style: "font-size:18px;", text: "Phần 2 · Tờ kết quả tóm tắt ngay sau khi gửi" }),
+        el("h2", { className: "text-18", text: "Phần 2 · Tờ kết quả tóm tắt ngay sau khi gửi" }),
         el("span", { className: "badge badge-ok", text: "Đã lưu đồng ý hợp lệ" })
       )
     );
@@ -488,14 +488,14 @@ export function renderTriagePage({ query, generation }) {
         el(
           "div",
           {},
-          el("div", { className: "text-xs", style: "color:#A4B3C9;", text: "Mã hồ sơ theo dõi của quán" }),
+          el("div", { className: "text-xs text-on-dark-muted", text: "Mã hồ sơ theo dõi của quán" }),
           el("div", { className: "triage-case-code", text: res.case_code })
         ),
         el(
           "div",
-          { style: "text-align:right;" },
-          el("div", { className: "text-xs", style: "color:#A4B3C9;", text: "Đề xuất hỗ trợ phù hợp" }),
-          el("div", { className: "fw-700", style: "color:#93C5FD; font-size:15px;", text: pkgLabel })
+          { className: "text-right" },
+          el("div", { className: "text-xs text-on-dark-muted", text: "Đề xuất hỗ trợ phù hợp" }),
+          el("div", { className: "fw-700 text-md text-on-dark-link", text: pkgLabel })
         )
       )
     );
@@ -532,7 +532,7 @@ export function renderTriagePage({ query, generation }) {
       resultHost.appendChild(
         el(
           "div",
-          { className: "table-wrap mt-4", style: "border:1px solid var(--line); border-radius:4px;" },
+          { className: "table-wrap table-box mt-4" },
           el(
             "table",
             { className: "tr-table" },
@@ -683,8 +683,7 @@ export function renderTriagePage({ query, generation }) {
           "a",
           {
             href: `/khach-hang/dang-ky?${regParams.toString()}`,
-            className: "btn btn-night",
-            style: "flex:1 1 240px;",
+            className: "btn btn-night flex-grow-240",
           },
           el("span", { text: "Tạo tài khoản Chủ quán theo dõi 5 bước" }),
           icon("arrowRight", 15)
@@ -708,6 +707,48 @@ export function renderTriagePage({ query, generation }) {
     if (submitting) return;
     clear(errorSlot);
 
+    const venueNameClean = venueNameInput.value.trim();
+    const districtClean = districtInput.value.trim();
+    const contactNameClean = contactNameInput.value.trim();
+    const contactEmailClean = contactEmailInput.value.trim();
+    const areaNum = Number(String(areaInput.value ?? "").trim());
+
+    if (!venueNameClean) {
+      errorSlot.appendChild(renderNotice("err", "Vui lòng nhập tên quán hoặc cơ sở kinh doanh."));
+      venueNameInput.focus();
+      return;
+    }
+    if (!districtClean) {
+      errorSlot.appendChild(renderNotice("err", "Vui lòng nhập quận, huyện và tỉnh thành của quán."));
+      districtInput.focus();
+      return;
+    }
+    if (!Number.isFinite(areaNum) || areaNum < 1 || areaNum > 10000) {
+      errorSlot.appendChild(renderNotice("err", "Vui lòng nhập diện tích ước tính hợp lệ từ 1 đến 10.000 m²."));
+      areaInput.focus();
+      return;
+    }
+    if (!contactNameClean) {
+      errorSlot.appendChild(renderNotice("err", "Vui lòng nhập họ tên người liên hệ."));
+      contactNameInput.focus();
+      return;
+    }
+
+    const phoneClean = contactPhoneInput.value.trim();
+    const digitsOnly = phoneClean.replace(/\D/g, "");
+    if (digitsOnly.length < 8 || digitsOnly.length > 15) {
+      errorSlot.appendChild(
+        renderNotice("err", "Số điện thoại hoặc Zalo cần có từ 8 đến 15 chữ số hợp lệ.")
+      );
+      contactPhoneInput.focus();
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmailClean)) {
+      errorSlot.appendChild(renderNotice("err", "Vui lòng nhập địa chỉ email nhận bản tóm tắt hợp lệ."));
+      contactEmailInput.focus();
+      return;
+    }
+
     if (!consentConsultCb.checked) {
       errorSlot.appendChild(
         renderNotice("err", "Bạn cần chủ động đánh dấu ô đồng ý bắt buộc trước khi gửi thông tin sàng lọc.")
@@ -718,15 +759,6 @@ export function renderTriagePage({ query, generation }) {
     if (turnstileEnabled && !turnstileToken) {
       errorSlot.appendChild(
         renderNotice("err", "Vui lòng hoàn tất bước xác minh bảo mật Cloudflare Turnstile trước khi gửi.")
-      );
-      return;
-    }
-
-    const phoneClean = contactPhoneInput.value.trim();
-    const digitsOnly = phoneClean.replace(/\D/g, "");
-    if (digitsOnly.length < 8 || digitsOnly.length > 15) {
-      errorSlot.appendChild(
-        renderNotice("err", "Số điện thoại hoặc Zalo cần có từ 8 đến 15 chữ số hợp lệ.")
       );
       return;
     }
@@ -744,20 +776,20 @@ export function renderTriagePage({ query, generation }) {
 
       lastPhoneLast4 = digitsOnly.slice(-4);
       const resp = await api.post("/api/v1/triage/submit", {
-        venue_name: venueNameInput.value.trim(),
+        venue_name: venueNameClean,
         venue_type: venueTypeSelect.value,
         region_code: regionSelect.value,
-        district_city: districtInput.value.trim(),
-        area_sqm: Number(areaInput.value),
+        district_city: districtClean,
+        area_sqm: areaNum,
         usage_modes: Array.from(selectedUsageModes),
         music_sources: Array.from(selectedSources),
         acoustic_frequency: selectedUsageModes.has("LIVE_ACOUSTIC")
           ? acousticFreqInput.value.trim() || null
           : null,
         support_preference: supportPref,
-        contact_name: contactNameInput.value.trim(),
+        contact_name: contactNameClean,
         contact_phone: phoneClean,
-        contact_email: contactEmailInput.value.trim(),
+        contact_email: contactEmailClean,
         preferred_channel: channelSelect.value,
         consent_consultation: consentConsultCb.checked,
         consent_marketing: consentMarketCb.checked,
@@ -780,7 +812,9 @@ export function renderTriagePage({ query, generation }) {
       }
     } finally {
       submitting = false;
-      syncSubmitLock();
+      if (generation === undefined || isRouteActive(generation)) {
+        syncSubmitLock();
+      }
     }
   }
 
@@ -788,8 +822,7 @@ export function renderTriagePage({ query, generation }) {
   const demoFillBtn = isStagingMode()
     ? el("button", {
         type: "button",
-        className: "badge badge-neutral",
-        style: "cursor:pointer;",
+        className: "badge badge-neutral cursor-pointer",
         text: "Điền tình huống minh họa",
         on: {
           click: () => {
@@ -819,11 +852,11 @@ export function renderTriagePage({ query, generation }) {
 
   const formEl = el(
     "form",
-    { className: "flex", style: "flex-direction:column; gap:16px;", on: { submit: handleSubmit } },
+    { className: "flex-col gap-4", novalidate: true, on: { submit: handleSubmit } },
     el(
       "div",
       { className: "flex items-center justify-between gap-2 flex-wrap" },
-      el("h2", { style: "font-size:18px;", text: "Phần 1 · Thông tin quán của bạn" }),
+      el("h2", { className: "text-18", text: "Phần 1 · Thông tin quán của bạn" }),
       demoFillBtn
     ),
     errorSlot,
@@ -969,7 +1002,7 @@ export function renderTriagePage({ query, generation }) {
     turnstileSlot.appendChild(
       el(
         "div",
-        { className: "panel-studio", style: "padding:12px 14px;" },
+        { className: "panel-studio p-3-sm" },
         el("div", { className: "text-xs fw-700 text-night mb-2", text: "Xác minh bảo mật chống gửi tự động" }),
         widgetBox
       )

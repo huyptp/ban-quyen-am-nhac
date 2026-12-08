@@ -1,4 +1,4 @@
-/* Base Reset, Editorial Typography & Browser Surface Theming */
+/* Base Reset, Editorial Typography, Browser Surface Theming & CSP-Safe Utilities */
 
 *,
 *::before,
@@ -19,16 +19,16 @@ body {
   font-size: 15px;
   line-height: 1.65;
   color: var(--ink-body);
-  background-color: var(--bg-white);
+  background-color: var(--bg-site);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  caret-color: var(--cobalt);
+  caret-color: var(--purple);
 }
 
-/* Browser Surfaces Themed to Palette */
+/* Browser Surfaces Themed to Official 6-Color Palette */
 ::selection {
-  background-color: #DBEAFE;
-  color: var(--ink-night);
+  background-color: var(--lavender);
+  color: var(--ink-navy);
 }
 
 ::-webkit-scrollbar {
@@ -37,7 +37,7 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-studio);
+  background: var(--bg-site);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -50,7 +50,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--cobalt);
+  outline: 2px solid var(--purple);
   outline-offset: 2px;
 }
 
@@ -60,7 +60,7 @@ body {
   left: 16px;
   z-index: 9999;
   padding: 10px 16px;
-  background: var(--ink-night);
+  background: var(--ink-navy);
   color: var(--bg-white);
   font-size: 13px;
   font-weight: 600;
@@ -75,7 +75,7 @@ body {
 /* Typography Hierarchy */
 h1, h2, h3, h4 {
   margin: 0;
-  color: var(--ink-night);
+  color: var(--ink-navy);
   font-weight: 800;
   text-wrap: balance;
 }
@@ -114,13 +114,13 @@ p:last-child {
 }
 
 a {
-  color: var(--cobalt);
+  color: var(--blue);
   text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
 a:hover {
-  color: var(--cobalt-hover);
+  color: var(--blue-hover);
 }
 
 img {
@@ -207,9 +207,10 @@ textarea {
 .boot-logo {
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-md);
-  background: #000000;
+  border-radius: var(--radius-lg);
+  background: var(--ink-navy);
   object-fit: cover;
+  mix-blend-mode: lighten;
 }
 
 .boot-text {
@@ -217,33 +218,185 @@ textarea {
   color: var(--ink-muted);
 }
 
-/* Helpers */
+/* Visibility & Display State */
+.is-hidden { display: none !important; }
+.block { display: block; }
+
+/* Color Helpers (Light & Dark Surfaces) */
 .text-muted { color: var(--ink-muted); }
 .text-subtle { color: var(--ink-subtle); }
-.text-night { color: var(--ink-night); }
-.text-cobalt { color: var(--cobalt); }
+.text-night { color: var(--ink-navy); }
+.text-purple { color: var(--purple); }
+.text-blue { color: var(--blue); }
+.text-cobalt { color: var(--blue); }
 .text-ok { color: var(--ok-ink); }
 .text-warn { color: var(--warn-ink); }
 .text-err { color: var(--err-ink); }
-.text-sm { font-size: 13px; line-height: 1.55; }
+
+.text-on-dark { color: var(--bg-white); }
+.text-on-dark-soft { color: var(--ink-on-dark-soft); }
+.text-on-dark-muted { color: var(--ink-on-dark-muted); }
+.text-on-dark-subtle { color: var(--ink-on-dark-subtle); }
+.text-on-dark-accent { color: var(--accent-lavender); }
+.text-on-dark-link { color: var(--ink-on-dark-link); }
+.text-on-dark-info { color: var(--accent-sky); }
+.text-on-dark-ok { color: var(--ok-on-dark); }
+.text-on-dark-warn { color: var(--warn-on-dark); }
+
+/* Typography Scale & Alignment Helpers */
 .text-xs { font-size: 12px; line-height: 1.5; }
+.text-sm { font-size: 13px; line-height: 1.55; }
+.text-base { font-size: 14px; line-height: 1.5; }
+.text-md { font-size: 15px; line-height: 1.45; }
+.text-17 { font-size: 17px; line-height: 1.35; }
+.text-18 { font-size: 18px; line-height: 1.3; }
+.text-19 { font-size: 19px; line-height: 1.3; }
+.text-20 { font-size: 20px; line-height: 1.28; }
+.text-22 { font-size: 22px; line-height: 1.25; }
+.text-24 { font-size: 24px; line-height: 1.22; }
+.text-26 { font-size: 26px; line-height: 1.2; }
+.text-28 { font-size: 28px; line-height: 1.18; }
 .fw-600 { font-weight: 600; }
 .fw-700 { font-weight: 700; }
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+.whitespace-nowrap { white-space: nowrap; }
+.break-all { word-break: break-all; }
+.no-underline { text-decoration: none; }
+.no-underline:hover { text-decoration: underline; }
+.cursor-pointer { cursor: pointer; }
+
+/* Margin & Padding Helpers */
+.mt-0-5 { margin-top: 2px; }
+.mt-1 { margin-top: var(--space-1); }
+.mt-1-5 { margin-top: 6px; }
 .mt-2 { margin-top: var(--space-2); }
 .mt-3 { margin-top: var(--space-3); }
 .mt-4 { margin-top: var(--space-4); }
+.mt-5 { margin-top: var(--space-5); }
 .mt-6 { margin-top: var(--space-6); }
+.mb-1 { margin-bottom: var(--space-1); }
 .mb-2 { margin-bottom: var(--space-2); }
 .mb-3 { margin-bottom: var(--space-3); }
 .mb-4 { margin-bottom: var(--space-4); }
+.mb-5 { margin-bottom: var(--space-5); }
 .mb-6 { margin-bottom: var(--space-6); }
+
+.py-2-5 { padding-block: 10px; }
+.pt-2-5 { padding-top: 10px; }
+.pt-3 { padding-top: var(--space-3); }
+.pt-3-5 { padding-top: 14px; }
+.pt-4 { padding-top: var(--space-4); }
+.pb-3-5 { padding-bottom: 14px; }
+.p-3 { padding: var(--space-3); }
+.p-3-sm { padding: 12px 14px; }
+.p-3-5 { padding: 14px 16px; }
+.p-4 { padding: var(--space-4); }
+.p-4-5 { padding: 18px 20px; }
+
+.section-pad { padding-block: 32px 56px; }
+.section-pad-lg { padding-block: 36px 56px; }
+.section-pad-xl { padding-block: 72px; }
+
+/* Hairline Dividers & Boxes */
+.border-t-line { border-top: 1px solid var(--line); }
+.border-b-line { border-bottom: 1px solid var(--line); }
+.border-t-dark { border-top: 1px solid var(--line-dark); }
+.table-box {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+/* Width & Measure Helpers */
+.w-full { width: 100%; }
+.max-w-540 { max-width: 540px; }
+.max-w-600 { max-width: 600px; }
+.max-w-640 { max-width: 640px; }
+.max-w-680 { max-width: 680px; }
+.max-w-860 { max-width: 860px; }
+.prose-68 { max-width: 68ch; }
+.prose-78 { max-width: 78ch; }
+
+/* Flex & Responsive Form-Field Flex Helpers */
 .flex { display: flex; }
+.flex-col { display: flex; flex-direction: column; }
+.flex-row { display: flex; flex-direction: row; }
 .flex-wrap { flex-wrap: wrap; }
+.items-start { align-items: flex-start; }
 .items-center { align-items: center; }
+.items-end { align-items: flex-end; }
 .justify-between { justify-content: space-between; }
+.justify-end { justify-content: flex-end; }
+.shrink-0 { flex-shrink: 0; }
+.flex-1 { flex: 1; min-width: 0; }
+.flex-grow-140 { flex: 1 1 140px; min-width: 0; }
+.flex-grow-150 { flex: 1 1 150px; min-width: 0; }
+.flex-grow-180 { flex: 1 1 180px; min-width: 0; }
+.flex-basis-180 { flex: 0 1 180px; min-width: 0; }
+.flex-grow-200 { flex: 1 1 200px; min-width: 0; }
+.flex-grow-220 { flex: 1 1 220px; min-width: 0; }
+.flex-grow-240 { flex: 1 1 240px; min-width: 0; }
+.flex-grow-280 { flex: 1 1 280px; min-width: 0; }
+
+.gap-1 { gap: var(--space-1); }
 .gap-2 { gap: var(--space-2); }
+.gap-2-5 { gap: 10px; }
 .gap-3 { gap: var(--space-3); }
+.gap-3-5 { gap: 14px; }
 .gap-4 { gap: var(--space-4); }
+.gap-4-5 { gap: 18px; }
+.gap-5 { gap: var(--space-5); }
+
+/* Reusable Semantic Dark-Inset & Feature Utility Blocks */
+.panel-dark-inset {
+  padding: 12px 14px;
+  border: 1px solid var(--line-dark-strong);
+  border-radius: var(--radius-md);
+  background: var(--ink-navy-soft);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ink-on-dark-muted);
+}
+
+.panel-dark-inset strong {
+  color: var(--bg-white);
+  display: block;
+  margin-bottom: 4px;
+}
+
+.quick-lookup-result-dark {
+  background: var(--ink-navy-soft);
+  border: 1px solid var(--line-dark-strong);
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.salary-version-row {
+  padding: 12px 14px;
+  background: var(--bg-site);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.salary-version-row.is-active {
+  background: var(--lavender);
+  border-color: var(--lavender-border);
+}
+
+.otp-input {
+  font-size: 22px;
+  letter-spacing: 0.25em;
+  text-align: center;
+}
+
+.ruled-step-row.portal-timeline-row {
+  grid-template-columns: 150px 230px minmax(0, 1fr);
+}
 
 .print-only-header,
 .print-only-footer {
@@ -256,5 +409,9 @@ textarea {
   }
   .container {
     padding-inline: var(--space-4);
+  }
+  .ruled-step-row.portal-timeline-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
   }
 }

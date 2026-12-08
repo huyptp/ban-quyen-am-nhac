@@ -16,6 +16,8 @@ import { getState, isInternalRole, isStagingMode, setAuth } from "../state.js";
 import { api } from "../api.js";
 import { navigate } from "../router.js";
 
+let headerCleanupController = null;
+
 /* ==========================================================================
  * Toast & Dialog Utilities
  * ========================================================================== */
@@ -155,7 +157,7 @@ export function openZaloModal({ caseCode = "", copyMessage = "", contextNote = "
 
   const body = el(
     "div",
-    { className: "flex", style: "flex-direction:column; gap:14px;" },
+    { className: "flex-col gap-3-5" },
     el("p", {
       className: "text-sm",
       text:
@@ -318,8 +320,14 @@ export function renderStagingBar() {
     el(
       "div",
       { className: "container staging-bar-inner" },
-      el("span", { className: "staging-bar-note", text: NATURAL_DISCLAIMERS.STAGING }),
-      el("span", { className: "staging-bar-loc", text: "Từ giai điệu đến giá trị kinh doanh · TP. Hồ Chí Minh" })
+      el(
+        "div",
+        { className: "staging-bar-left" },
+        icon("headphones", 15, "staging-bar-icon"),
+        el("span", { className: "staging-bar-note", text: NATURAL_DISCLAIMERS.STAGING })
+      ),
+      el("span", { className: "staging-bar-sep", "aria-hidden": "true", text: "|" }),
+      el("span", { className: "staging-bar-loc", text: "Từ giai điệu đến giá trị kinh doanh – TP. Hồ Chí Minh" })
     )
   );
 }
@@ -336,6 +344,12 @@ async function handleLogout() {
 }
 
 function renderPublicHeader(activePath) {
+  if (headerCleanupController) {
+    headerCleanupController.abort();
+  }
+  headerCleanupController = new AbortController();
+  const { signal } = headerCleanupController;
+
   const { user } = getState();
   const isStaff = user && isInternalRole(user.role);
 
@@ -356,6 +370,49 @@ function renderPublicHeader(activePath) {
   ];
 
   const drawer = el("div", { className: "mobile-drawer", id: "mobile-nav-drawer" });
+  const menuBtn = el(
+    "button",
+    {
+      type: "button",
+      className: "mobile-menu-btn",
+      "aria-label": "Mở danh mục điều hướng",
+      "aria-expanded": "false",
+      "aria-controls": "mobile-nav-drawer",
+    },
+    icon("menu", 20)
+  );
+
+  function closeDrawer(returnFocus = false) {
+    drawer.classList.remove("is-open");
+    menuBtn.setAttribute("aria-expanded", "false");
+    if (returnFocus) menuBtn.focus();
+  }
+
+  menuBtn.addEventListener("click", () => {
+    const opened = drawer.classList.toggle("is-open");
+    menuBtn.setAttribute("aria-expanded", opened ? "true" : "false");
+  });
+
+  document.addEventListener(
+    "keydown",
+    (e) => {
+      if (e.key === "Escape" && drawer.classList.contains("is-open")) {
+        closeDrawer(true);
+      }
+    },
+    { signal }
+  );
+
+  window.addEventListener(
+    "resize",
+    () => {
+      if (window.innerWidth > 980 && drawer.classList.contains("is-open")) {
+        closeDrawer(false);
+      }
+    },
+    { signal }
+  );
+
   const drawerLinks = el("div", { className: "mobile-drawer-links" });
   navItems.forEach((item) => {
     drawerLinks.appendChild(
@@ -364,7 +421,7 @@ function renderPublicHeader(activePath) {
         {
           href: item.href,
           className: `mobile-drawer-link ${item.match(activePath) ? "is-active" : ""}`.trim(),
-          on: { click: () => drawer.classList.remove("is-open") },
+          on: { click: () => closeDrawer(false) },
         },
         el("span", { text: item.label }),
         icon("arrowRight", 14)
@@ -377,7 +434,7 @@ function renderPublicHeader(activePath) {
       {
         href: "/tra-cuu-ho-so",
         className: `mobile-drawer-link ${activePath === "/tra-cuu-ho-so" ? "is-active" : ""}`.trim(),
-        on: { click: () => drawer.classList.remove("is-open") },
+        on: { click: () => closeDrawer(false) },
       },
       el("span", { text: "Tra cứu nhanh hồ sơ" }),
       icon("search", 14)
@@ -392,7 +449,7 @@ function renderPublicHeader(activePath) {
           className: "btn btn-outline btn-full mt-2",
           on: {
             click: () => {
-              drawer.classList.remove("is-open");
+              closeDrawer(false);
               handleLogout();
             },
           },
@@ -407,31 +464,14 @@ function renderPublicHeader(activePath) {
         "a",
         {
           href: "/khach-hang/dang-nhap",
-          className: "btn btn-night btn-full mt-2",
-          on: { click: () => drawer.classList.remove("is-open") },
+          className: "btn btn-gradient-purple btn-full mt-2",
+          on: { click: () => closeDrawer(false) },
         },
         el("span", { text: "Đăng nhập Cổng Chủ quán" })
       )
     );
   }
   drawer.appendChild(drawerLinks);
-
-  const menuBtn = el(
-    "button",
-    {
-      type: "button",
-      className: "mobile-menu-btn",
-      "aria-label": "Mở danh mục điều hướng",
-      "aria-expanded": "false",
-      on: {
-        click: () => {
-          const opened = drawer.classList.toggle("is-open");
-          menuBtn.setAttribute("aria-expanded", opened ? "true" : "false");
-        },
-      },
-    },
-    icon("menu", 20)
-  );
 
   let authSlot;
   if (user) {
@@ -468,7 +508,7 @@ function renderPublicHeader(activePath) {
       "a",
       {
         href: "/khach-hang/dang-nhap",
-        className: "btn btn-night header-desktop-only",
+        className: "btn btn-gradient-purple header-desktop-only",
         text: "Đăng nhập",
       }
     );
@@ -508,7 +548,7 @@ function renderPublicHeader(activePath) {
           "button",
           {
             type: "button",
-            className: "btn btn-zalo",
+            className: "btn btn-zalo-outline",
             on: { click: () => openZaloModal() },
           },
           icon("chat", 15),

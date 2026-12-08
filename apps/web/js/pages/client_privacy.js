@@ -41,7 +41,7 @@ export async function renderClientPrivacyPage({ generation } = {}) {
     return;
   }
 
-  const container = el("div", { className: "container", style: "padding-block:32px 56px;" });
+  const container = el("div", { className: "container section-pad" });
   const page = el("div", {}, renderClientSubnav("privacy"), container);
   mountPublicPage("/khach-hang/quyen-du-lieu", page, "Quản lý quyền dữ liệu cá nhân");
 
@@ -103,7 +103,7 @@ export async function renderClientPrivacyPage({ generation } = {}) {
         title: labelOf(DSAR_TYPE_LABELS, reqType),
         bodyNode: el(
           "div",
-          { className: "flex", style: "flex-direction:column; gap:12px;" },
+          { className: "flex-col gap-3" },
           errBox,
           reqType === "DELETE_ERASE"
             ? renderNotice(
@@ -160,7 +160,7 @@ export async function renderClientPrivacyPage({ generation } = {}) {
         el(
           "div",
           {},
-          el("h1", { style: "font-size:28px;", text: "Quản lý quyền dữ liệu cá nhân" }),
+          el("h1", { className: "text-28", text: "Quản lý quyền dữ liệu cá nhân" }),
           el("p", {
             className: "text-sm text-muted mt-2",
             text: "Thực thi đầy đủ 6 nhóm quyền của chủ thể dữ liệu theo Luật Bảo vệ dữ liệu cá nhân 2025 · Phản hồi trong 72 giờ.",
@@ -189,8 +189,8 @@ export async function renderClientPrivacyPage({ generation } = {}) {
     container.appendChild(
       el(
         "div",
-        { className: "panel mb-6 flex", style: "flex-direction:column; gap:14px;" },
-        el("h2", { style: "font-size:19px;", text: "Trạng thái đồng ý xử lý dữ liệu" }),
+        { className: "panel mb-6 flex-col gap-3-5" },
+        el("h2", { className: "text-19", text: "Trạng thái đồng ý xử lý dữ liệu" }),
         el(
           "div",
           { className: "privacy-row" },
@@ -272,11 +272,11 @@ export async function renderClientPrivacyPage({ generation } = {}) {
             ? el("p", { className: "text-sm text-muted", text: "Chưa có hồ sơ thông tin liên hệ nào được lưu." })
             : el(
                 "div",
-                { className: "flex", style: "flex-direction:column; gap:10px;" },
+                { className: "flex-col gap-2-5" },
                 ...profiles.map((p) =>
                   el(
                     "div",
-                    { className: "panel-studio", style: "padding:12px 14px;" },
+                    { className: "panel-studio p-3-sm" },
                     el("div", { className: "fw-700 text-sm text-night", text: humanizeText(p.venue_name || p.full_name || "Hồ sơ chủ quán") }),
                     el("div", {
                       className: "text-xs text-muted mt-1",

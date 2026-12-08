@@ -61,7 +61,7 @@ export async function renderLegalPage({ params, generation }) {
     ),
     el(
       "section",
-      { style: "padding-block: 32px 56px;" },
+      { className: "section-pad" },
       el("div", { className: "container" }, navStrip, bodyHost)
     )
   );
@@ -101,11 +101,11 @@ export async function renderLegalPage({ params, generation }) {
         { className: "panel" },
         el(
           "div",
-          { className: "flex items-center justify-between gap-3 flex-wrap mb-4", style: "padding-bottom:14px; border-bottom:1px solid var(--line);" },
+          { className: "flex items-center justify-between gap-3 flex-wrap mb-4 pb-3-5 border-b-line" },
           el(
             "div",
             {},
-            el("h2", { style: "font-size:24px;", text: data.title_vi }),
+            el("h2", { className: "text-24", text: data.title_vi }),
             el("div", {
               className: "text-xs text-muted mt-2",
               text: `Phiên bản ${data.version} · Hiệu lực từ ngày ${formatDateVi(data.effective_date)} · Cập nhật ngày ${formatDateVi(data.updated_at)}`,

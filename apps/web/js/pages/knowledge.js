@@ -44,8 +44,29 @@ export async function renderKnowledgeListPage({ generation } = {}) {
       clear(listHost);
 
       if (articles.length === 0) {
+        const hasFilters = Boolean(selectedTopic || searchQuery.trim());
         listHost.appendChild(
-          el("div", { className: "panel-studio text-sm text-muted", text: "Chưa có bài viết khớp từ khóa tìm kiếm." })
+          el(
+            "div",
+            { className: "panel-studio flex items-center justify-between gap-3 flex-wrap" },
+            el("p", { className: "text-sm text-muted", text: "Chưa có bài viết khớp từ khóa hoặc chủ đề đang chọn." }),
+            hasFilters
+              ? el("button", {
+                  type: "button",
+                  className: "btn btn-sm btn-outline",
+                  text: "Xóa bộ lọc",
+                  on: {
+                    click: () => {
+                      selectedTopic = "";
+                      searchQuery = "";
+                      searchInput.value = "";
+                      renderTopicChips();
+                      loadArticles();
+                    },
+                  },
+                })
+              : null
+          )
         );
         return;
       }
@@ -58,11 +79,11 @@ export async function renderKnowledgeListPage({ generation } = {}) {
             { className: "article-row" },
             el(
               "div",
-              { style: "max-width:68ch;" },
+              { className: "prose-68" },
               el("span", { className: "badge badge-neutral mb-2", text: art.topic }),
               el(
                 "h2",
-                { style: "font-size:19px; margin-top:6px;" },
+                { className: "text-19 mt-1-5" },
                 el("a", { href: `/kien-thuc/${art.slug}`, className: "article-row-title", text: art.title_vi })
               ),
               el("p", { className: "text-sm text-muted mt-2", text: art.summary_vi }),
@@ -73,7 +94,7 @@ export async function renderKnowledgeListPage({ generation } = {}) {
             ),
             el(
               "a",
-              { href: `/kien-thuc/${art.slug}`, className: "btn btn-outline btn-sm", style: "flex-shrink:0;" },
+              { href: `/kien-thuc/${art.slug}`, className: "btn btn-outline btn-sm shrink-0" },
               el("span", { text: "Đọc chi tiết" }),
               icon("arrowRight", 14)
             )
@@ -147,7 +168,7 @@ export async function renderKnowledgeListPage({ generation } = {}) {
     ),
     el(
       "section",
-      { style: "padding-block: 32px 56px;" },
+      { className: "section-pad" },
       el(
         "div",
         { className: "container" },
@@ -163,7 +184,7 @@ export async function renderKnowledgeListPage({ generation } = {}) {
               },
             },
           },
-          el("div", { style: "flex:1 1 280px;" }, searchInput),
+          el("div", { className: "flex-grow-280" }, searchInput),
           el("button", { type: "submit", className: "btn btn-primary", text: "Tìm bài viết" })
         ),
         el("div", { className: "mb-6" }, topicStrip),
@@ -179,7 +200,7 @@ export async function renderKnowledgeListPage({ generation } = {}) {
 
 export async function renderKnowledgeDetailPage({ params, generation }) {
   const routeGen = generation ?? getRouteGeneration();
-  const host = el("div", { className: "container", style: "padding-block: 36px 56px;" });
+  const host = el("div", { className: "container section-pad-lg" });
   host.appendChild(el("p", { className: "text-sm text-muted", text: "Đang tải nội dung bài viết..." }));
   mountPublicPage("/kien-thuc", host, "Bài viết kiến thức");
 
@@ -224,7 +245,7 @@ export async function renderKnowledgeDetailPage({ params, generation }) {
     host.appendChild(
       el(
         "div",
-        { style: "max-width: 78ch;" },
+        { className: "prose-78" },
         el(
           "div",
           { className: "flex items-center gap-3 flex-wrap mb-3" },
@@ -292,11 +313,34 @@ export async function renderFaqPage({ generation } = {}) {
       clear(listHost);
 
       if (faqs.length === 0) {
-        listHost.appendChild(el("div", { className: "panel-studio text-sm text-muted", text: "Không tìm thấy câu hỏi phù hợp." }));
+        const hasFilters = Boolean(selectedTopic || searchQuery.trim());
+        listHost.appendChild(
+          el(
+            "div",
+            { className: "panel-studio flex items-center justify-between gap-3 flex-wrap" },
+            el("p", { className: "text-sm text-muted", text: "Không tìm thấy câu hỏi phù hợp với từ khóa hoặc chủ đề đang chọn." }),
+            hasFilters
+              ? el("button", {
+                  type: "button",
+                  className: "btn btn-sm btn-outline",
+                  text: "Xóa bộ lọc",
+                  on: {
+                    click: () => {
+                      selectedTopic = "";
+                      searchQuery = "";
+                      searchInput.value = "";
+                      renderTopicChips();
+                      loadFaqs();
+                    },
+                  },
+                })
+              : null
+          )
+        );
         return;
       }
 
-      const wrap = el("div", { style: "border-top: 1px solid var(--line);" });
+      const wrap = el("div", { className: "border-t-line" });
       faqs.forEach((fq, idx) => {
         wrap.appendChild(
           el(
@@ -384,7 +428,7 @@ export async function renderFaqPage({ generation } = {}) {
     ),
     el(
       "section",
-      { style: "padding-block: 32px 56px;" },
+      { className: "section-pad" },
       el(
         "div",
         { className: "container" },
@@ -400,7 +444,7 @@ export async function renderFaqPage({ generation } = {}) {
               },
             },
           },
-          el("div", { style: "flex:1 1 280px;" }, searchInput),
+          el("div", { className: "flex-grow-280" }, searchInput),
           el("button", { type: "submit", className: "btn btn-primary", text: "Tìm câu hỏi" })
         ),
         el("div", { className: "mb-6" }, topicStrip),
